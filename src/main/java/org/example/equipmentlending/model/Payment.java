@@ -22,7 +22,14 @@ public class Payment {
         if(staff == null){
             throw new IllegalArgumentException("Staff must process the paiment.");
         }
-        this.amount = amount;
+        if(amount.compareTo(new BigDecimal("9999999999.99")) > 0){
+            throw new IllegalArgumentException("Payment amount must not exceed 9999999999.99 MAD.");
+        }
+
+        if(amount.stripTrailingZeros().scale() > 2){
+            throw new IllegalArgumentException("Payment amount must not contain fractions of a centime.");
+        }
+        this.amount = amount.setScale(2, java.math.RoundingMode.UNNECESSARY);
         this.paymentDate = paymentDate;
         this.receiptReference = receiptReference;
         this.staff = staff;

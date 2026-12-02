@@ -29,10 +29,17 @@ public class StudentCharge {
         if (amount == null || amount.signum() <= 0) {
             throw new IllegalArgumentException("Charge amount must be positive.");
         }
+        if (amount.compareTo(new BigDecimal("9999999999.99")) > 0) {
+            throw new IllegalArgumentException("Charge amount must not exceed 9999999999.99 MAD.");
+        }
+
+        if (amount.stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException("Charge amount must not contain fractions of a centime.");
+        }
         this.id = null;
         this.loan = loan; 
         this.type = type;
-        this.amount = amount;
+        this.amount = amount.setScale(2, java.math.RoundingMode.UNNECESSARY);
         this.description = description;
         this.isPaid = false;
     }

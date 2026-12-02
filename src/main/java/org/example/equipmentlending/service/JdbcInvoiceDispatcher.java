@@ -47,6 +47,7 @@ public class JdbcInvoiceDispatcher {
         try (Connection connection = connectionFactory.openConnection()) {
             connection.setAutoCommit(false);
             InvoiceSendException invoiceSendException = null;
+            boolean sendSucceeded = false;
             try{ 
                 lockInvoice(connection, invoiceId);
                 JdbcInvoiceRepository invoiceRepository = new JdbcInvoiceRepository(connection);
@@ -55,6 +56,7 @@ public class JdbcInvoiceDispatcher {
                 InvoiceService service = new InvoiceService(invoiceSender, invoiceRepository);
                 try{
                     service.sendInvoice(invoice);
+                    sendSucceeded = true;
                 }
                 catch(InvoiceSendException exception){
                     invoiceSendException = exception;
@@ -69,6 +71,9 @@ public class JdbcInvoiceDispatcher {
                     connection.rollback();
                 } catch (SQLException rollbackFailure) {
                     failure.addSuppressed(rollbackFailure);
+                }
+                if(sendSucceeded){
+                    throw new InvoiceDeliveryUncertainException("Invoice may have been sent, but its status could not be committed.",failure);
                 }
                 
                 throw failure;

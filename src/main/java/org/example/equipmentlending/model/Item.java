@@ -78,6 +78,15 @@ public class Item {
         }
         this.status = ItemStatus.LOST;
     }
+    public void markAsRepaired(){
+        if(getStatus() != ItemStatus.IN_STOCK){
+            throw new IllegalStateException("Item is not in stock so it can't be marked as repaired.");
+        }
+        if(getCondition() == ItemCondition.GOOD){
+            throw new IllegalStateException("Item is in good condition so it can't be marked as repaired.");
+        }
+        this.condition = ItemCondition.GOOD;
+    }
 }
 
 

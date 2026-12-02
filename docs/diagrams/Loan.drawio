@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<mxfile host="app.diagrams.net" pages="2">
+<mxfile host="app.diagrams.net" pages="3" modified="2026-12-02T11:15:00Z">
   <diagram name="Use-Case diagram" id="g2hrDc1thAItoFjRosYC">
     <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
@@ -8,7 +8,7 @@
         <mxCell id="u88nhwwnzr6yqsGvGf9W-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillStyle=hatch;fillColor=#647687;fontColor=#ffffff;strokeColor=#314354;" value="" vertex="1">
           <mxGeometry height="860" width="1400" x="-640" y="-80" as="geometry" />
         </mxCell>
-        <mxCell id="u88nhwwnzr6yqsGvGf9W-14" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f8cecc;gradientColor=none;strokeColor=#b85450;" value="Record equipment damage or loss" vertex="1">
+        <mxCell id="u88nhwwnzr6yqsGvGf9W-14" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f8cecc;gradientColor=none;strokeColor=#b85450;;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;" value="Report equipment loss&lt;br&gt;[workflow planned]" vertex="1">
           <mxGeometry height="80" width="160" x="-520" y="395" as="geometry" />
         </mxCell>
         <mxCell id="u88nhwwnzr6yqsGvGf9W-15" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f8cecc;gradientColor=none;strokeColor=#b85450;" value="Consult equipment availability and location" vertex="1">
@@ -29,19 +29,19 @@
         <mxCell id="u88nhwwnzr6yqsGvGf9W-20" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f8cecc;gradientColor=none;strokeColor=#b85450;" value="Register a loan" vertex="1">
           <mxGeometry height="80" width="160" x="-520" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="u88nhwwnzr6yqsGvGf9W-21" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f8cecc;gradientColor=none;strokeColor=#b85450;" value="Record an external payment" vertex="1">
+        <mxCell id="u88nhwwnzr6yqsGvGf9W-21" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f8cecc;gradientColor=none;strokeColor=#b85450;;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Record external payment" vertex="1">
           <mxGeometry height="80" width="160" x="-520" y="515" as="geometry" />
         </mxCell>
-        <mxCell id="u88nhwwnzr6yqsGvGf9W-22" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f8cecc;gradientColor=none;strokeColor=#b85450;" value="Record an approved damage/loss charge" vertex="1">
+        <mxCell id="u88nhwwnzr6yqsGvGf9W-22" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f8cecc;gradientColor=none;strokeColor=#b85450;;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Declare item fixed" vertex="1">
           <mxGeometry height="80" width="160" x="-213" y="370" as="geometry" />
         </mxCell>
-        <mxCell id="u88nhwwnzr6yqsGvGf9W-23" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f8cecc;gradientColor=none;strokeColor=#b85450;" value="Generate and send an invoice" vertex="1">
+        <mxCell id="u88nhwwnzr6yqsGvGf9W-23" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f8cecc;gradientColor=none;strokeColor=#b85450;;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;" value="Generate invoice&lt;br&gt;[integration planned]" vertex="1">
           <mxGeometry height="80" width="160" x="-213" y="490" as="geometry" />
         </mxCell>
-        <mxCell id="u88nhwwnzr6yqsGvGf9W-24" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f5f5f5;strokeColor=#666666;gradientColor=none;fillStyle=auto;" value="Consult equipment availability" vertex="1">
+        <mxCell id="u88nhwwnzr6yqsGvGf9W-24" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f5f5f5;strokeColor=#666666;gradientColor=none;fillStyle=auto;;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;" value="Consult equipment availability&lt;br&gt;[teacher access TBD]" vertex="1">
           <mxGeometry height="80" width="160" x="480" y="130" as="geometry" />
         </mxCell>
-        <mxCell id="u88nhwwnzr6yqsGvGf9W-25" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f5f5f5;strokeColor=#666666;gradientColor=none;fillStyle=auto;" value="Consult current loans" vertex="1">
+        <mxCell id="u88nhwwnzr6yqsGvGf9W-25" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#f5f5f5;strokeColor=#666666;gradientColor=none;fillStyle=auto;;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;" value="Consult current loans&lt;br&gt;[teacher access TBD]" vertex="1">
           <mxGeometry height="80" width="160" x="480" y="20" as="geometry" />
         </mxCell>
         <mxCell id="u88nhwwnzr6yqsGvGf9W-28" edge="1" parent="1" source="u88nhwwnzr6yqsGvGf9W-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="u88nhwwnzr6yqsGvGf9W-16">
@@ -97,7 +97,7 @@
         <mxCell id="u88nhwwnzr6yqsGvGf9W-42" edge="1" parent="1" source="u88nhwwnzr6yqsGvGf9W-40" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=0;" target="u88nhwwnzr6yqsGvGf9W-24">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="u88nhwwnzr6yqsGvGf9W-40" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#f5f5f5;strokeColor=#666666;gradientColor=none;fillStyle=auto;" value="&#10;Teacher&#10;&#10;" vertex="1">
+        <mxCell id="u88nhwwnzr6yqsGvGf9W-40" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#f5f5f5;strokeColor=#666666;gradientColor=none;fillStyle=auto;" value="Teacher&lt;br&gt;[access TBD]" vertex="1">
           <mxGeometry height="100" width="60" x="790" y="60" as="geometry" />
         </mxCell>
         <mxCell id="zf1CokkSGW4oLLlrqhxc-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 36px;&quot;&gt;Equipment Lending Application.&lt;/font&gt;" vertex="1">
@@ -122,14 +122,6 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="include-send" edge="1" parent="1" source="u88nhwwnzr6yqsGvGf9W-23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=open;endFill=0;dashed=1;fontSize=13;labelBackgroundColor=#ffffff;" target="send-invoice" value="«include»">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="-133" y="600" />
-              <mxPoint x="190" y="600" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
         <mxCell id="include-resend" edge="1" parent="1" source="u88nhwwnzr6yqsGvGf9W-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=open;endFill=0;dashed=1;fontSize=13;labelBackgroundColor=#ffffff;" target="send-invoice" value="«include»">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
@@ -144,6 +136,9 @@
         <mxCell id="staff-retry" edge="1" parent="1" source="u88nhwwnzr6yqsGvGf9W-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=none;curved=0;shape=wire;dashed=1;" target="u88nhwwnzr6yqsGvGf9W-17" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="scope-note" value="&lt;b&gt;Scope • 2 December 2026&lt;/b&gt;&lt;br&gt;Application UI and permissions remain unfinished.&lt;br&gt;Staff records returns by the borrower, staff, or teacher.&lt;br&gt;Non-GOOD return: description required; item unavailable.&lt;br&gt;No damage assessment or DAMAGE fee.&lt;br&gt;Physical repairs happen outside the application.&lt;br&gt;Amber/dashed: planned or unresolved." vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry as="geometry" x="-600" y="780" width="700" height="200" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -155,7 +150,7 @@
         <mxCell id="class-title" parent="1" style="text;html=1;align=left;fontSize=26;fontStyle=1;" value="Equipment Lending — Class diagram" vertex="1">
           <mxGeometry height="45" width="1450" x="10" y="-400" as="geometry" />
         </mxCell>
-        <mxCell id="class-sub" parent="1" style="text;html=1;align=left;fontSize=14;fontColor=#64748b;" value="Attributes and operations • Relationships next • Dates and Decimal are UML types; money is in MAD" vertex="1">
+        <mxCell id="class-sub" parent="1" style="text;html=1;align=left;fontSize=14;fontColor=#64748b;" value="Implementation snapshot • 2 December 2026 • Selected members only • Money: BigDecimal / MAD • Amber = planned" vertex="1">
           <mxGeometry height="30" width="1750" x="10" y="-350" as="geometry" />
         </mxCell>
         <mxCell id="9-fH8_A1mXdU8JSBmbrX-2" edge="1" parent="1" source="class-Member" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=none;endFill=0;startArrow=block;startFill=0;dashed=1;dashPattern=8 8;" target="class-Staff">
@@ -287,13 +282,13 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="class-Item" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=16;fillColor=#d5e8d4;strokeColor=#475569;" value="Item" vertex="1">
-          <mxGeometry height="422" width="410" x="1090" y="670" as="geometry" />
+          <mxGeometry height="442.0" width="410" x="1090" y="670" as="geometry" />
         </mxCell>
         <mxCell id="Item-attributes" parent="class-Item" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;- id: int&lt;br&gt;- name: String&lt;br&gt;- type: ItemType&lt;br&gt;- storageLocation: String&lt;br&gt;- condition: ItemCondition&lt;br&gt;- status: ItemStatus&lt;/div&gt;" vertex="1">
           <mxGeometry height="136" width="410" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="Item-operations" parent="class-Item" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;+ getId(): int&lt;br&gt;+ getName(): String&lt;br&gt;+ getType(): ItemType&lt;br&gt;+ getStorageLocation(): String&lt;br&gt;+ getCondition(): ItemCondition&lt;br&gt;+ getStatus(): ItemStatus&lt;br&gt;+ isAvailable(): boolean&lt;br&gt;+ markAsLoaned(): void&lt;br&gt;+ markAsReturned(&lt;br&gt;    condition: ItemCondition): void&lt;br&gt;+ markAsLost(): void&lt;/div&gt;" vertex="1">
-          <mxGeometry height="236" width="410" y="186" as="geometry" />
+        <mxCell id="Item-operations" parent="class-Item" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;+ getId(): int&lt;br&gt;+ getName(): String&lt;br&gt;+ getType(): ItemType&lt;br&gt;+ getStorageLocation(): String&lt;br&gt;+ getCondition(): ItemCondition&lt;br&gt;+ getStatus(): ItemStatus&lt;br&gt;+ isAvailable(): boolean&lt;br&gt;+ markAsLoaned(): void&lt;br&gt;+ markAsReturned(&lt;br&gt;    condition: ItemCondition): void&lt;br&gt;+ markAsRepaired(): void&lt;br&gt;+ markAsLost(): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="256.0" width="410" y="186" as="geometry" />
         </mxCell>
         <mxCell id="9-fH8_A1mXdU8JSBmbrX-33" edge="1" parent="1" source="class-Loan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;startArrow=none;dashed=0;" target="class-StudentCharge">
           <mxGeometry relative="1" as="geometry">
@@ -346,22 +341,22 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="class-StudentCharge" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=16;fillColor=#d5e8d4;strokeColor=#475569;" value="StudentCharge" vertex="1">
-          <mxGeometry height="362" width="410" x="2890" y="680" as="geometry" />
+          <mxGeometry height="387.0" width="410" x="2890" y="680" as="geometry" />
         </mxCell>
-        <mxCell id="StudentCharge-attributes" parent="class-StudentCharge" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;- id: int&lt;br&gt;- type: ChargeType&lt;br&gt;- amount: BigDecimal&lt;br&gt;- description: String&lt;/div&gt;" vertex="1">
+        <mxCell id="StudentCharge-attributes" parent="class-StudentCharge" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;- id: Integer [0..1]&lt;br&gt;- type: ChargeType&lt;br&gt;- amount: BigDecimal&lt;br&gt;- description: String&lt;/div&gt;" vertex="1">
           <mxGeometry height="96" width="410" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="StudentCharge-operations" parent="class-StudentCharge" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;+ getId(): int&lt;br&gt;+ getLoan(): Loan&lt;br&gt;+ getType(): ChargeType&lt;br&gt;+ getAmount(): BigDecimal&lt;br&gt;+ getDescription(): String&lt;br&gt;+ getPayments(): List&amp;lt;Payment&amp;gt;&lt;br&gt;+ getTotalPaid(): BigDecimal&lt;br&gt;+ getRemainingAmount(): BigDecimal&lt;br&gt;+ isPaid(): boolean&lt;br&gt;+ addPayment(payment: Payment): void&lt;/div&gt;" vertex="1">
-          <mxGeometry height="216" width="410" y="146" as="geometry" />
+        <mxCell id="StudentCharge-operations" parent="class-StudentCharge" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;+ getId(): Integer&lt;br&gt;+ getLoan(): Loan&lt;br&gt;+ getChargeType(): ChargeType&lt;br&gt;+ getAmount(): BigDecimal&lt;br&gt;+ getDescription(): String&lt;br&gt;+ getPayments(): List&amp;lt;Payment&amp;gt;&lt;br&gt;+ getTotalPaid(): BigDecimal&lt;br&gt;+ getRemainingAmount(): BigDecimal&lt;br&gt;+ isPaid(): boolean&lt;br&gt;+ addPayment(payment: Payment): void&lt;br&gt;+ assignId(id: Integer): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="241.0" width="410" y="146" as="geometry" />
         </mxCell>
         <mxCell id="class-Invoice" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=16;fillColor=#d5e8d4;strokeColor=#475569;" value="Invoice" vertex="1">
-          <mxGeometry height="262" width="410" x="3260" y="106" as="geometry" />
+          <mxGeometry height="347.0" width="410" x="3260" y="106" as="geometry" />
         </mxCell>
-        <mxCell id="Invoice-attributes" parent="class-Invoice" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;- id: int&lt;br&gt;- issuedDate: Date&lt;br&gt;- isSent: boolean&lt;br&gt;- lastSendAttemptAt: DateTime [0..1]&lt;/div&gt;" vertex="1">
+        <mxCell id="Invoice-attributes" parent="class-Invoice" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;&quot;&gt;- id: int&lt;br&gt;- issuedDate: LocalDate&lt;br&gt;- isSent: boolean&lt;br&gt;- lastSendAttemptAt: LocalDateTime [0..1]&lt;/div&gt;" vertex="1">
           <mxGeometry height="96" width="410" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="Invoice-operations" parent="class-Invoice" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;+ getId(): int&lt;br&gt;+ issuedDate(): Date&lt;br&gt;+ isSent(): boolean&lt;br&gt;+ getLastSendAttemptAt(): DateTime [0..1]&lt;br&gt;+ toString(): String&lt;/div&gt;" vertex="1">
-          <mxGeometry height="116" width="410" y="146" as="geometry" />
+        <mxCell id="Invoice-operations" parent="class-Invoice" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;&quot;&gt;+ getId(): int&lt;br&gt;+ getCharge(): StudentCharge&lt;br&gt;+ getIssuedDate(): LocalDate&lt;br&gt;+ isSent(): boolean&lt;br&gt;+ getLastSendAttemptAt(): LocalDateTime&lt;br&gt;+ recordSendAttempt(at: LocalDateTime): void&lt;br&gt;+ markAsSent(): void&lt;br&gt;+ toString(): String&lt;/div&gt;" vertex="1">
+          <mxGeometry height="201.0" width="410" y="146" as="geometry" />
         </mxCell>
         <mxCell id="2lmYX87dajXjXRa3-bAN-1" edge="1" parent="1" source="class-LoanRegistrationService" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=open;endFill=0;startArrow=none;dashed=0;" target="class-LoanRepository">
           <mxGeometry relative="1" as="geometry" />
@@ -404,26 +399,13 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="class-LoanRegistrationService" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=16;fillColor=#ffe6cc;strokeColor=#475569;" value="LoanRegistrationService" vertex="1">
-          <mxGeometry height="146" width="410" x="2430" y="1200" as="geometry" />
+          <mxGeometry height="176.0" width="410" x="2430" y="1200" as="geometry" />
         </mxCell>
         <mxCell id="LoanRegistrationService-attributes" parent="class-LoanRegistrationService" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="" vertex="1">
           <mxGeometry height="40" width="410" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="LoanRegistrationService-operations" parent="class-LoanRegistrationService" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;+ registerLoan(student: Student,&lt;br&gt;    item: Item, registeredBy: Staff): Loan&lt;/div&gt;" vertex="1">
-          <mxGeometry height="56" width="410" y="90" as="geometry" />
-        </mxCell>
-        <mxCell id="2lmYX87dajXjXRa3-bAN-7" edge="1" parent="1" source="class-ReturnService" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;endArrow=open;endFill=0;startArrow=none;dashed=0;" target="class-InvoiceSender">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="2lmYX87dajXjXRa3-bAN-8" connectable="0" parent="2lmYX87dajXjXRa3-bAN-7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="1" vertex="1">
-          <mxGeometry relative="1" x="0.8784" y="4" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="2lmYX87dajXjXRa3-bAN-9" connectable="0" parent="2lmYX87dajXjXRa3-bAN-7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&lt;code&gt;sender&lt;/code&gt;" vertex="1">
-          <mxGeometry relative="1" x="-0.0252" y="-7" as="geometry">
-            <mxPoint x="-1" y="-7" as="offset" />
-          </mxGeometry>
+        <mxCell id="LoanRegistrationService-operations" parent="class-LoanRegistrationService" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;&quot;&gt;+ registerLoan(id: int, student: Student,&lt;br&gt;  item: Item, registeredBy: Staff,&lt;br&gt;  borrowDate: LocalDate): Loan&lt;/div&gt;" vertex="1">
+          <mxGeometry height="86.0" width="410" y="90" as="geometry" />
         </mxCell>
         <mxCell id="27L0Q2sJfxi7DHwujmIH-7" edge="1" parent="1" source="class-ReturnService" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=8 8;" target="class-Member">
           <mxGeometry relative="1" as="geometry">
@@ -442,23 +424,23 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="class-ReturnService" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=16;fillColor=#ffe6cc;strokeColor=#475569;" value="ReturnService" vertex="1">
+        <mxCell id="class-ReturnService" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=16;fillColor=#ffe6cc;strokeColor=#475569;" value="LoanReturnService" vertex="1">
           <mxGeometry height="286" width="410" x="390" y="930" as="geometry" />
         </mxCell>
         <mxCell id="ReturnService-attributes" parent="class-ReturnService" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="" vertex="1">
           <mxGeometry height="40" width="410" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="ReturnService-operations" parent="class-ReturnService" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;+ processReturn(loan: Loan,&lt;br&gt;    returnedBy: Member, processedBy: Staff,&lt;br&gt;    condition: ItemCondition,&lt;br&gt;    description: String): void&lt;br&gt;+ reportLoss(loan: Loan,&lt;br&gt;    processedBy: Staff,&lt;br&gt;    description: String): void&lt;br&gt;+ calculateLateFee(loan: Loan,&lt;br&gt;    onDate: Date): Decimal&lt;/div&gt;" vertex="1">
+        <mxCell id="ReturnService-operations" parent="class-ReturnService" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;&quot;&gt;+ returnLoan(loanId: int,&lt;br&gt;  returnedBy: Member, processedBy: Staff,&lt;br&gt;  returnDate: LocalDate,&lt;br&gt;  returnCondition: ItemCondition,&lt;br&gt;  description: String): Loan&lt;/div&gt;" vertex="1">
           <mxGeometry height="196" width="410" y="90" as="geometry" />
         </mxCell>
         <mxCell id="class-LoanRepository" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=16;fillColor=#e1d5e7;strokeColor=#475569;" value="«interface»&lt;br&gt;LoanRepository" vertex="1">
-          <mxGeometry height="146" width="410" x="2700" y="1480" as="geometry" />
+          <mxGeometry height="196.0" width="410" x="2700" y="1480" as="geometry" />
         </mxCell>
         <mxCell id="LoanRepository-attributes" parent="class-LoanRepository" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="" vertex="1">
           <mxGeometry height="40" width="410" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="LoanRepository-operations" parent="class-LoanRepository" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;+ findByStudentId(studentId: int): List&amp;lt;Loan&amp;gt;&lt;br&gt;+ save(loan: Loan): void&lt;/div&gt;" vertex="1">
-          <mxGeometry height="56" width="410" y="90" as="geometry" />
+        <mxCell id="LoanRepository-operations" parent="class-LoanRepository" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" value="&lt;div style=&quot;font-family:monospace;line-height:20px;&quot;&gt;+ findById(id: int): Optional&amp;lt;Loan&amp;gt;&lt;br&gt;+ findByStudentId(id: int): List&amp;lt;Loan&amp;gt;&lt;br&gt;+ insert(loan: Loan): void&lt;br&gt;+ save(loan: Loan): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="106.0" width="410" y="90" as="geometry" />
         </mxCell>
         <mxCell id="class-ChargeRepository" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=16;fillColor=#e1d5e7;strokeColor=#475569;" value="«interface»&lt;br&gt;ChargeRepository" vertex="1">
           <mxGeometry height="202" width="410" x="2150" y="1480" as="geometry" />
@@ -544,7 +526,158 @@
         <mxCell id="27L0Q2sJfxi7DHwujmIH-9" edge="1" parent="1" source="ReturnService-operations" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=8 8;" target="enum-ItemCondition">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-      <mxCell id="loan-closure-note" value="Loan closure details:&lt;br&gt;returnProcessedBy and returnDescription&lt;br&gt;record both returns and loss reports.&lt;br&gt;For loss: status = CLOSED_LOST;&lt;br&gt;lossReportedDate is recorded;&lt;br&gt;returnDate, returnedBy and&lt;br&gt;returnCondition remain null." style="shape=note;whiteSpace=wrap;html=1;size=15;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacing=10;fontSize=13;" vertex="1" parent="1"><mxGeometry x="1090" y="1150" width="410" height="190" as="geometry" /></mxCell><mxCell id="class-Payment" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=16;fillColor=#d5e8d4;strokeColor=#475569;" value="Payment" vertex="1"><mxGeometry x="3730" y="680" width="410" height="302" as="geometry" /></mxCell><mxCell id="Payment-attributes" parent="class-Payment" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" vertex="1" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;- amount: BigDecimal {readOnly}&lt;br&gt;- paymentDate: LocalDate {readOnly}&lt;br&gt;- receiptReference: String {readOnly}&lt;/div&gt;"><mxGeometry width="410" as="geometry" y="50" height="76" /></mxCell><mxCell id="Payment-operations" parent="class-Payment" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" vertex="1" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;+ Payment(amount: BigDecimal,&lt;br&gt;    paymentDate: LocalDate,&lt;br&gt;    receiptReference: String,&lt;br&gt;    processedBy: Staff)&lt;br&gt;+ getAmount(): BigDecimal&lt;br&gt;+ getPaymentDate(): LocalDate&lt;br&gt;+ getReceiptReference(): String&lt;br&gt;+ getProcessedBy(): Staff&lt;/div&gt;"><mxGeometry width="410" as="geometry" y="126" height="176" /></mxCell><mxCell id="class-PaymentService" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=16;fillColor=#d5e8d4;strokeColor=#475569;" value="PaymentService" vertex="1"><mxGeometry x="3730" y="1300" width="410" height="202" as="geometry" /></mxCell><mxCell id="PaymentService-attributes" parent="class-PaymentService" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" vertex="1" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;&lt;/div&gt;"><mxGeometry width="410" as="geometry" y="50" height="36" /></mxCell><mxCell id="PaymentService-operations" parent="class-PaymentService" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" vertex="1" value="&lt;div style=&quot;font-family:monospace;line-height:20px;white-space:pre;&quot;&gt;+ recordPayment(chargeId: int,&lt;br&gt;    amount: BigDecimal,&lt;br&gt;    paymentDate: LocalDate,&lt;br&gt;    receiptReference: String,&lt;br&gt;    processedBy: Staff): void&lt;/div&gt;"><mxGeometry width="410" as="geometry" y="86" height="116" /></mxCell><mxCell id="charge-payments" parent="1" source="class-StudentCharge" target="class-Payment" value="payments {ordered}" edge="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="charge-paymentss" parent="charge-payments" value="1" vertex="1" connectable="0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;"><mxGeometry relative="1" x="-0.85" y="-15" as="geometry" /></mxCell><mxCell id="charge-paymentst" parent="charge-payments" value="0..*" vertex="1" connectable="0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;"><mxGeometry relative="1" x="0.85" y="-15" as="geometry" /></mxCell><mxCell id="payment-staff" parent="1" source="class-Payment" target="class-Staff" value="processedBy {readOnly}" edge="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="payment-staffs" parent="payment-staff" value="0..*" vertex="1" connectable="0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;"><mxGeometry relative="1" x="-0.85" y="-15" as="geometry" /></mxCell><mxCell id="payment-stafft" parent="payment-staff" value="1" vertex="1" connectable="0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;"><mxGeometry relative="1" x="0.85" y="-15" as="geometry" /></mxCell><mxCell id="payment-service-repo" parent="1" source="class-PaymentService" target="class-ChargeRepository" value="chargeRepository" edge="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="payment-service-repot" parent="payment-service-repo" value="1" vertex="1" connectable="0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;"><mxGeometry relative="1" x="0.85" y="-15" as="geometry" /></mxCell><mxCell id="payment-service-charge" parent="1" source="class-PaymentService" target="class-StudentCharge" value="uses" edge="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="payment-service-payment" parent="1" source="class-PaymentService" target="class-Payment" value="creates" edge="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="partial-payment-rules" parent="1" vertex="1" value="Partial payments (recorded outside-app payments):&lt;br&gt;Payment values are immutable; amount must be positive.&lt;br&gt;Each Payment belongs to exactly one charge.&lt;br&gt;addPayment rejects settled charges, overpayment,&lt;br&gt;and duplicate recording of a payment.&lt;br&gt;Total paid = sum of payments; remaining = amount - total.&lt;br&gt;isPaid is derived; getPayments returns a defensive view/copy.&lt;br&gt;ChargeRepository saves the charge and its payments together.&lt;br&gt;Duplicate-payment identification policy still to specify." style="shape=note;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacing=10;fontSize=13;"><mxGeometry x="3730" y="1610" width="490" height="240" as="geometry" /></mxCell></root>
+        <mxCell id="loan-closure-note" value="Loan closure details:&lt;br&gt;returnProcessedBy and returnDescription&lt;br&gt;record both returns and loss reports.&lt;br&gt;For loss: status = CLOSED_LOST;&lt;br&gt;lossReportedDate is recorded;&lt;br&gt;returnDate, returnedBy and&lt;br&gt;returnCondition remain null." style="shape=note;whiteSpace=wrap;html=1;size=15;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacing=10;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="1150" width="410" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="class-Payment" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=16;fillColor=#d5e8d4;strokeColor=#475569;" value="Payment" vertex="1">
+          <mxGeometry x="3730" y="680" width="410" height="322.0" as="geometry" />
+        </mxCell>
+        <mxCell id="Payment-attributes" parent="class-Payment" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" vertex="1" value="&lt;div style=&quot;font-family:monospace;line-height:20px;&quot;&gt;- id: Integer [0..1]&lt;br&gt;- amount: BigDecimal {readOnly}&lt;br&gt;- paymentDate: LocalDate {readOnly}&lt;br&gt;- receiptReference: String {readOnly}&lt;/div&gt;">
+          <mxGeometry width="410" as="geometry" y="50" height="96.0" />
+        </mxCell>
+        <mxCell id="Payment-operations" parent="class-Payment" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" vertex="1" value="&lt;div style=&quot;font-family:monospace;line-height:20px;&quot;&gt;+ getId(): Integer&lt;br&gt;+ assignId(id: Integer): void&lt;br&gt;+ getAmount(): BigDecimal&lt;br&gt;+ getPaymentDate(): LocalDate&lt;br&gt;+ getReceiptReference(): String&lt;br&gt;+ getProcessedBy(): Staff&lt;/div&gt;">
+          <mxGeometry width="410" as="geometry" y="146" height="176" />
+        </mxCell>
+        <mxCell id="class-PaymentService" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=16;fillColor=#d5e8d4;strokeColor=#475569;;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="JdbcPaymentService" vertex="1">
+          <mxGeometry x="3730" y="1300" width="410" height="202" as="geometry" />
+        </mxCell>
+        <mxCell id="PaymentService-attributes" parent="class-PaymentService" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" vertex="1" value="&lt;div style=&quot;font-family:monospace;line-height:20px;&quot;&gt;- connectionFactory: ConnectionFactory&lt;/div&gt;">
+          <mxGeometry width="410" as="geometry" y="50" height="36" />
+        </mxCell>
+        <mxCell id="PaymentService-operations" parent="class-PaymentService" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#475569;fontSize=13;overflow=hidden;" vertex="1" value="&lt;div style=&quot;font-family:monospace;line-height:20px;&quot;&gt;+ recordPayment(chargeId: int,&lt;br&gt;    amount: BigDecimal,&lt;br&gt;    paymentDate: LocalDate,&lt;br&gt;    receiptReference: String,&lt;br&gt;    processedById: int): Payment&lt;/div&gt;">
+          <mxGeometry width="410" as="geometry" y="86" height="116" />
+        </mxCell>
+        <mxCell id="charge-payments" parent="1" source="class-StudentCharge" target="class-Payment" value="payments {ordered}" edge="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="charge-paymentss" parent="charge-payments" value="1" vertex="1" connectable="0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;">
+          <mxGeometry relative="1" x="-0.85" y="-15" as="geometry" />
+        </mxCell>
+        <mxCell id="charge-paymentst" parent="charge-payments" value="0..*" vertex="1" connectable="0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;">
+          <mxGeometry relative="1" x="0.85" y="-15" as="geometry" />
+        </mxCell>
+        <mxCell id="payment-staff" parent="1" source="class-Payment" target="class-Staff" value="processedBy {readOnly}" edge="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="payment-staffs" parent="payment-staff" value="0..*" vertex="1" connectable="0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;">
+          <mxGeometry relative="1" x="-0.85" y="-15" as="geometry" />
+        </mxCell>
+        <mxCell id="payment-stafft" parent="payment-staff" value="1" vertex="1" connectable="0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;">
+          <mxGeometry relative="1" x="0.85" y="-15" as="geometry" />
+        </mxCell>
+        <mxCell id="payment-service-repo" parent="1" source="class-PaymentService" target="class-ChargeRepository" value="uses per transaction" edge="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="payment-service-charge" parent="1" source="class-PaymentService" target="class-StudentCharge" value="uses" edge="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="payment-service-payment" parent="1" source="class-PaymentService" target="class-Payment" value="creates" edge="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="partial-payment-rules" parent="1" vertex="1" value="&lt;b&gt;Payment rules&lt;/b&gt;&lt;br&gt;Partial/full payments; no overpayment or paid-charge payment.&lt;br&gt;Stored ownership, immutable details and history verified.&lt;br&gt;New charge/payment IDs generated by MySQL.&lt;br&gt;Lock charge before loading; save and commit together.&lt;br&gt;0 &amp;lt; amount &amp;le; 9,999,999,999.99 MAD.&lt;br&gt;No fractional centimes; trailing zeros normalized.&lt;br&gt;Rollback does not reset Java object IDs." style="shape=note;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacing=10;fontSize=13;">
+          <mxGeometry x="3730" y="1610" width="490" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="damage-current" value="&lt;b&gt;Return and repair rules&lt;/b&gt;&lt;br&gt;Available = GOOD AND IN_STOCK.&lt;br&gt;Non-GOOD requires nonblank description; no DAMAGE fee.&lt;br&gt;Late fee = max(days late, 0) × 5.00 MAD.&lt;br&gt;Repair: IN_STOCK and non-GOOD → GOOD.&lt;br&gt;Historical damage preserved; repair audit not persisted." vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry as="geometry" x="3250" y="1900" width="500" height="190" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="jdbc-architecture-20261202" name="JDBC services and transactions">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1600" pageHeight="1250" dx="1600" dy="1250">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;JDBC services and transaction boundaries&lt;/b&gt;&lt;br&gt;Implemented architecture • 2 December 2026 • Dependencies point toward the collaborator." vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry as="geometry" x="40" y="20" width="1480" height="70" />
+        </mxCell>
+        <mxCell id="reg" value="&lt;b&gt;JdbcLoanRegistrationService&lt;/b&gt;&lt;br&gt;registerLoan(...): Loan&lt;br&gt;Locks student → item&lt;br&gt;Commit success; rollback failure" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry as="geometry" x="40" y="150" width="450" height="150" />
+        </mxCell>
+        <mxCell id="ret" value="&lt;b&gt;JdbcLoanReturnService&lt;/b&gt;&lt;br&gt;returnLoan(...): Loan&lt;br&gt;READ_COMMITTED&lt;br&gt;Locks student → item → loan&lt;br&gt;Recheck loan references" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry as="geometry" x="550" y="150" width="450" height="150" />
+        </mxCell>
+        <mxCell id="inv" value="&lt;b&gt;JdbcInvoiceDispatcher&lt;/b&gt;&lt;br&gt;sendInvoice(invoiceId): void&lt;br&gt;Locks invoice before loading&lt;br&gt;Commit attempt even on send failure" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry as="geometry" x="1060" y="150" width="450" height="150" />
+        </mxCell>
+        <mxCell id="factory" value="&lt;b&gt;ConnectionFactory&lt;/b&gt;&lt;br&gt;Each JDBC workflow opens its own connection; repositories share that connection. Workflow owns commit/rollback." vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry as="geometry" x="40" y="1050" width="1480" height="90" />
+        </mxCell>
+        <mxCell id="reg-domain" value="&lt;b&gt;LoanRegistrationService&lt;/b&gt;&lt;br&gt;Eligibility, availability, max 2 active loans&lt;br&gt;No overdue loans or unpaid charges&lt;br&gt;Insert loan; save item" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry as="geometry" x="40" y="390" width="450" height="150" />
+        </mxCell>
+        <mxCell id="ret-domain" value="&lt;b&gt;LoanReturnService&lt;/b&gt;&lt;br&gt;Domain return validation&lt;br&gt;Create late fee if needed&lt;br&gt;Save charge, loan, item atomically" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry as="geometry" x="550" y="390" width="450" height="150" />
+        </mxCell>
+        <mxCell id="inv-domain" value="&lt;b&gt;InvoiceService&lt;/b&gt;&lt;br&gt;Attempt → send → mark sent → save&lt;br&gt;Send + save fail: save failure primary&lt;br&gt;Send succeeds / save fails: delivery uncertain" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry as="geometry" x="1060" y="390" width="450" height="150" />
+        </mxCell>
+        <mxCell id="reg-call" value="calls" edge="1" parent="1" source="reg" target="reg-domain" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="ret-call" value="calls" edge="1" parent="1" source="ret" target="ret-domain" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="inv-call" value="calls" edge="1" parent="1" source="inv" target="inv-domain" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="loan-repos" value="&lt;b&gt;Repository contracts → JDBC implementations&lt;/b&gt;&lt;br&gt;LoanRepository → JdbcLoanRepository&lt;br&gt;ItemRepository → JdbcItemRepository&lt;br&gt;ChargeRepository → JdbcChargeRepository&lt;br&gt;Member lookups: Student / Staff / Teacher repositories&lt;br&gt;All use the workflow connection." vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry as="geometry" x="40" y="650" width="960" height="160" />
+        </mxCell>
+        <mxCell id="invoice-repos" value="&lt;b&gt;Invoice collaborators&lt;/b&gt;&lt;br&gt;InvoiceRepository → JdbcInvoiceRepository&lt;br&gt;InvoiceSender ← EmailInvoiceSender&lt;br&gt;InvoiceSendException: send failed&lt;br&gt;InvoiceDeliveryUncertainException: save/commit failed after send" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry as="geometry" x="1060" y="650" width="450" height="160" />
+        </mxCell>
+        <mxCell id="reg-deps" value="repositories" edge="1" parent="1" source="reg-domain" target="loan-repos" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="ret-deps" value="repositories" edge="1" parent="1" source="ret-domain" target="loan-repos" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="inv-deps" value="repository + sender" edge="1" parent="1" source="inv-domain" target="invoice-repos" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="planned" value="&lt;b&gt;PLANNED / INCOMPLETE&lt;/b&gt;&lt;br&gt;Transactional loss reporting; LOSS pricing unresolved.&lt;br&gt;Invoice creation integration; UI/access rules.&lt;br&gt;Repair audit attribution and delivery reconciliation undecided." vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;">
+          <mxGeometry as="geometry" x="40" y="870" width="960" height="130" />
+        </mxCell>
+        <mxCell id="email-limit" value="&lt;b&gt;External effect limitation&lt;/b&gt;&lt;br&gt;Successful send + save/commit failure: uncertain delivery.&lt;br&gt;Failure-injection test passes; rollback cannot retract email.&lt;br&gt;No exactly-once guarantee; reconciliation policy pending." vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;">
+          <mxGeometry as="geometry" x="1060" y="870" width="450" height="130" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="payment-repair-milestone-20261202" name="Payment and repair workflows">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1200" pageHeight="1050">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;Payment and repair • implemented&lt;/b&gt;&lt;br&gt;2 December 2026 • full suite reported passing by user" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=16;fontSize=15;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry x="40" y="30" width="1120" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="pay" value="&lt;b&gt;JdbcPaymentService&lt;/b&gt;&lt;br&gt;recordPayment(...): Payment&lt;br&gt;Validate processing staff&lt;br&gt;Lock charge BEFORE loading history&lt;br&gt;Construct Payment; charge.addPayment&lt;br&gt;Save charge/payment; commit; return" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=16;fontSize=15;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry x="40" y="170" width="520" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="repair" value="&lt;b&gt;JdbcItemRepairService&lt;/b&gt;&lt;br&gt;markAsRepaired(itemId, processedById): void&lt;br&gt;Validate processing staff&lt;br&gt;Lock item BEFORE loading&lt;br&gt;item.markAsRepaired(); save; commit" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=16;fontSize=15;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry x="640" y="170" width="520" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="payrepo" value="&lt;b&gt;Payment collaborators&lt;/b&gt;&lt;br&gt;JdbcStaffRepository: resolve processor&lt;br&gt;JdbcChargeRepository: load/save charge + payments&lt;br&gt;StudentCharge: paid/overpayment checks&lt;br&gt;Payment: amount precision and required fields" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=16;fontSize=15;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry x="40" y="460" width="520" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="repairrepo" value="&lt;b&gt;Repair collaborators&lt;/b&gt;&lt;br&gt;JdbcStaffRepository: resolve processor&lt;br&gt;JdbcItemRepository: load/save item&lt;br&gt;Item: IN_STOCK and non-GOOD required&lt;br&gt;Current condition → GOOD; history unchanged" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=16;fontSize=15;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry x="640" y="460" width="520" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="pay-deps" source="pay" target="payrepo" value="uses" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="repair-deps" source="repair" target="repairrepo" value="uses" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;dashed=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tx" value="&lt;b&gt;Shared transaction contract&lt;/b&gt;&lt;br&gt;ConnectionFactory opens connection; READ_COMMITTED; autocommit false.&lt;br&gt;Repositories share that connection. SQL/runtime failures roll back; preserve rollback errors.&lt;br&gt;Money: positive, ≤ 9,999,999,999.99 MAD; no fractional centimes; no rounding." vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=16;fontSize=15;fillColor=#dae8fc;strokeColor=#6c8ebf;">
+          <mxGeometry x="40" y="710" width="1120" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="limits" value="&lt;b&gt;Evidence and boundaries&lt;/b&gt;&lt;br&gt;Payment and repair rollback/concurrency tests pass. Start gates do not prove every interleaving.&lt;br&gt;Repair staff existence is checked; repair audit identity is not persisted.&lt;br&gt;Loss workflow, invoice creation, UI/permissions and delivery reconciliation remain open." vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=16;fontSize=15;fillColor=#fff2cc;strokeColor=#6c8ebf;">
+          <mxGeometry x="40" y="890" width="1120" height="120" as="geometry" />
+        </mxCell>
+      </root>
     </mxGraphModel>
   </diagram>
 </mxfile>

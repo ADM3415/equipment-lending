@@ -15,6 +15,7 @@ import org.example.equipmentlending.repository.ChargeRepository;
 import org.example.equipmentlending.repository.CsvInvoiceRepository;
 import org.example.equipmentlending.repository.InvoiceRepository;
 import org.example.equipmentlending.service.InvoiceService;
+import org.example.equipmentlending.service.InvoiceDeliveryUncertainException;
 import org.example.equipmentlending.service.InvoiceSendException;
 
 public class EmailTest {
@@ -198,7 +199,6 @@ public class EmailTest {
         );
 
         System.out.println("PASS: CSV save, update, and load.");
-        System.out.println("All tests passed.");
         // 5. Both sending and saving fail.
         RuntimeException saveFailure = new IllegalStateException("Simulated repository save failure.");
         InvoiceRepository failingRepository = new InvoiceRepository(){
@@ -276,12 +276,15 @@ public class EmailTest {
         try {
             saveOnlyFailingService.sendInvoice(sentButNotSaved);
             throw new AssertionError("Expected saving to fail after sending.");
-        } catch (RuntimeException actual) {
-            check(actual == saveOnlyFailure,
-                "The original saving failure must propagate.");
+        } catch (InvoiceDeliveryUncertainException actual) {
+            check(actual.getCause() == saveOnlyFailure,
+                "Delivery uncertainty must preserve the saving failure.");
 
             check(actual.getSuppressed().length == 0,
                 "There should be no sending failure attached.");
+
+            check(saveOnlyFailure.getSuppressed().length == 0,
+                "The saving failure should have no suppressed sending failure.");
         }
 
         check(sentButNotSaved.isSent(),

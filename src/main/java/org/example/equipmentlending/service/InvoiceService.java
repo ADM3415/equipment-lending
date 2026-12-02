@@ -38,6 +38,14 @@ public class InvoiceService {
             }
             throw new InvoiceSendException("Failure to send invoice.", sendFailure);
         }
-        repository.save(invoice);
+        
+        try {
+            repository.save(invoice);
+        } catch (RuntimeException saveFailure) {
+            throw new InvoiceDeliveryUncertainException(
+                "Invoice may have been sent, but its status could not be saved.",
+                saveFailure
+            );
+        }
     }
 }

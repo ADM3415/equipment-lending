@@ -24,6 +24,7 @@ import org.example.equipmentlending.database.ConnectionFactory;
 import org.example.equipmentlending.model.*;
 import org.example.equipmentlending.notification.InvoiceSender;
 import org.example.equipmentlending.repository.*;
+import org.example.equipmentlending.service.InvoiceDeliveryUncertainException;
 import org.example.equipmentlending.service.InvoiceSendException;
 import org.example.equipmentlending.service.JdbcInvoiceDispatcher;
 
@@ -38,6 +39,7 @@ public class JdbcInvoiceDispatcherTest {
     public static void main(String[] args) throws Exception {
         ConnectionFactory factory = new ConnectionFactory();
         testConcurrentSending(factory);
+        testSendSuccessThenCommitFailure(factory);
         int chargeId = createFixtures(factory);
         // If setup fails, it rolls back and no cleanup is attempted.
         try {
@@ -488,6 +490,120 @@ public class JdbcInvoiceDispatcherTest {
     private static void check(boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);
+        }
+    }
+
+    private static void testSendSuccessThenCommitFailure(ConnectionFactory factory) throws Exception {
+
+        int chargeId = createFixtures(factory);
+
+        try {
+            Invoice before = loadInvoice(factory);
+
+            check(!before.isSent(),
+                "Fixture invoice should initially be unsent.");
+
+            var sendCount = new java.util.concurrent.atomic.AtomicInteger();
+            var commitAttempted =
+                new java.util.concurrent.atomic.AtomicBoolean();
+            var rollbackCompleted =
+                new java.util.concurrent.atomic.AtomicBoolean();
+
+            ConnectionFactory failingFactory = new ConnectionFactory() {
+                @Override
+                public Connection openConnection() throws SQLException {
+                    Connection realConnection = factory.openConnection();
+
+                    return (Connection) java.lang.reflect.Proxy.newProxyInstance(
+                        Connection.class.getClassLoader(),
+                        new Class<?>[]{Connection.class},
+                        (proxy, method, args) -> {
+                            // Fail BEFORE forwarding commit to the database.
+                            if (method.getName().equals("commit")) {
+                                commitAttempted.set(true);
+                                throw new SQLException(
+                                    "Deliberate invoice commit failure."
+                                );
+                            }
+
+                            try {
+                                Object result = method.invoke(
+                                    realConnection, args
+                                );
+
+                                if (method.getName().equals("rollback")) {
+                                    rollbackCompleted.set(true);
+                                }
+
+                                return result;
+                            } catch (
+                                java.lang.reflect.InvocationTargetException failure
+                            ) {
+                                throw failure.getCause();
+                            }
+                        }
+                    );
+                }
+            };
+
+            // Fake sender: records success without sending a real email.
+            InvoiceSender successfulSender = invoice -> {
+                sendCount.incrementAndGet();
+            };
+
+            try {
+                new JdbcInvoiceDispatcher(
+                    failingFactory,
+                    successfulSender
+                ).sendInvoice(INVOICE_ID);
+
+                throw new AssertionError(
+                    "Expected the commit failure to reach the caller."
+                );
+            } catch (InvoiceDeliveryUncertainException  failure) {
+                boolean expectedCauseFound = false;
+
+                for (Throwable cause = failure;
+                        cause != null;
+                        cause = cause.getCause()) {
+
+                    if (cause instanceof SQLException
+                            && "Deliberate invoice commit failure."
+                                .equals(cause.getMessage())) {
+                        expectedCauseFound = true;
+                        break;
+                    }
+                }
+
+                check(expectedCauseFound,
+                    "Unexpected failure: " + failure);
+            }
+
+            check(sendCount.get() == 1,
+                "Sender should have succeeded exactly once.");
+
+            check(commitAttempted.get(),
+                "Test did not reach commit.");
+
+            check(rollbackCompleted.get(),
+                "Dispatcher did not complete rollback.");
+
+            Invoice after = loadInvoice(factory);
+
+            check(after.isSent() == before.isSent(),
+                "Failed commit persisted the sent status.");
+
+            check(java.util.Objects.equals(
+                    before.getLastSendAttemptAt(),
+                    after.getLastSendAttemptAt()),
+                "Failed commit persisted the attempt timestamp.");
+
+            System.out.println(
+                "PASS: sender succeeded but commit failed; "
+                    + "caller received the error and invoice changes rolled back."
+            );
+        } finally {
+            deleteFixtures(factory, chargeId);
         }
     }
 }
