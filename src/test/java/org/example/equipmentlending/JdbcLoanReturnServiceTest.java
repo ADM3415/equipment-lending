@@ -13,6 +13,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
 
 import java.util.Locale;
+
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -24,6 +25,7 @@ import org.example.equipmentlending.database.ConnectionFactory;
 import org.example.equipmentlending.model.*;
 import org.example.equipmentlending.repository.*;
 import org.example.equipmentlending.service.JdbcItemRepairService;
+import org.example.equipmentlending.service.JdbcLoanLossService;
 import org.example.equipmentlending.service.JdbcLoanRegistrationService;
 import org.example.equipmentlending.service.JdbcLoanReturnService;
 
@@ -136,6 +138,13 @@ public class JdbcLoanReturnServiceTest {
         testRepairRejectsMissingStaff(factory);
         testRepairRollback(factory);
         testConcurrentRepairs(factory);
+        testLossOnDueDate(factory);
+        testLossThreeDaysLate(factory);
+        testRepeatedLossRejected(factory);
+        testLossRollback(factory);
+        testConcurrentReturnAndLoss(factory);
+        testLossBeforeBorrowDate(factory);
+        testLossMissingStaffRejected(factory);
 
         System.out.println("PASS: test data cleaned up.");
         System.out.println("All loan return tests passed.");
@@ -1078,12 +1087,56 @@ public class JdbcLoanReturnServiceTest {
         }
     }
 
+    private static void testLossBeforeBorrowDate(ConnectionFactory factory) throws Exception {
+        createFixtures(factory);
+        try {
+            try {
+                new JdbcLoanLossService(factory).reportLoss(
+                    LOAN_ID, STAFF_ID, BORROW_DATE.minusDays(1), "Laptop reported missing.");
+                throw new AssertionError("A loss dated before borrowing was accepted.");
+            } catch (IllegalArgumentException expected) {
+                // The loan and staff exist; only the report date is invalid.
+            }
+
+            try (Connection connection = factory.openConnection()) {
+                Loan loan = new JdbcLoanRepository(connection).findById(LOAN_ID)
+                    .orElseThrow(() -> new AssertionError("Loan disappeared after rejection."));
+                Item item = new JdbcItemRepository(connection).findById(ITEM_ID)
+                    .orElseThrow(() -> new AssertionError("Item disappeared after rejection."));
+
+                check(loan.getStatus() == LoanStatus.ACTIVE,
+                    "Rejected loss report changed the loan status.");
+                check(loan.getLossReportedDate() == null,
+                    "Rejected loss report left a loss date.");
+                check(item.getStatus() == ItemStatus.ON_LOAN,
+                    "Rejected loss report changed the item status.");
+
+                var charges = new JdbcChargeRepository(connection).findByStudentId(STUDENT_ID);
+                check(charges.stream().noneMatch(charge -> charge.getLoan().getId() == LOAN_ID),
+                    "Rejected loss report created a charge for the loan.");
+            }
+        } finally {
+            cleanup(factory);
+        }
+
+        System.out.println("PASS: loss before borrowing rejected without changing data.");
+    }
+
     private static void testReturnRollback(ConnectionFactory factory) throws Exception {
+        testItemSaveRollback(factory, false);
+    }
+
+    private static void testLossRollback(ConnectionFactory factory) throws Exception {
+        testItemSaveRollback(factory, true);
+    }
+
+    private static void testItemSaveRollback(ConnectionFactory factory, boolean reportLoss)
+            throws Exception {
 
         createFixtures(factory);
 
         try {
-            LocalDate lateReturnDate;
+            LocalDate reportDate;
 
             try (Connection connection = factory.openConnection()) {
                 Loan loan = new JdbcLoanRepository(connection)
@@ -1091,7 +1144,7 @@ public class JdbcLoanReturnServiceTest {
                         .orElseThrow(() -> new AssertionError(
                                 "Test loan was not found."));
 
-                lateReturnDate = loan.getDueDate().plusDays(3);
+                reportDate = loan.getDueDate().plusDays(3);
             }
 
             AtomicBoolean chargeWritten = new AtomicBoolean(false);
@@ -1174,14 +1227,16 @@ public class JdbcLoanReturnServiceTest {
             boolean rejected = false;
 
             try {
-                new JdbcLoanReturnService(failingFactory).returnLoan(
-                        LOAN_ID,
-                        MemberType.STUDENT,
-                        STUDENT_ID,
-                        STAFF_ID,
-                        lateReturnDate,
-                        ItemCondition.GOOD,
-                        "Return that should be rolled back.");
+                if (reportLoss) {
+                    new JdbcLoanLossService(failingFactory).reportLoss(
+                            LOAN_ID, STAFF_ID, reportDate,
+                            "Loss report that should be rolled back.");
+                } else {
+                    new JdbcLoanReturnService(failingFactory).returnLoan(
+                            LOAN_ID, MemberType.STUDENT, STUDENT_ID, STAFF_ID,
+                            reportDate, ItemCondition.GOOD,
+                            "Return that should be rolled back.");
+                }
             } catch (IllegalStateException expected) {
                 Throwable cause = expected;
                 boolean foundDeliberateFailure = false;
@@ -1197,7 +1252,7 @@ public class JdbcLoanReturnServiceTest {
                 }
 
                 check(foundDeliberateFailure,
-                        "Return failed for an unexpected reason: " + expected);
+                        "Operation failed for an unexpected reason: " + expected);
 
                 rejected = true;
             }
@@ -1256,8 +1311,110 @@ public class JdbcLoanReturnServiceTest {
                         "Rollback did not remove the inserted late fee.");
             }
 
-            System.out.println(
-                    "PASS: item-save failure rolled back the loan and late fee.");
+            System.out.println("PASS: item-save failure during "
+        + (reportLoss ? "loss reporting" : "return")
+        + " left the loan active, the item on loan, and no late fee.");
+        } finally {
+            cleanup(factory);
+        }
+    }
+
+    private static void testConcurrentReturnAndLoss(ConnectionFactory factory) throws Exception {
+        createFixtures(factory);
+        try {
+            LocalDate reportDate;
+            try (Connection connection = factory.openConnection()) {
+                Loan loan = new JdbcLoanRepository(connection).findById(LOAN_ID)
+                    .orElseThrow(() -> new AssertionError("Test loan was not found."));
+                reportDate = loan.getDueDate().plusDays(3);
+            }
+
+            String returnDescription = "Returned to the equipment desk.";
+            String lossDescription = "Reported missing after the lab.";
+            CountDownLatch atLock = new CountDownLatch(2);
+            ConnectionFactory coordinated = coordinateReturnAttempts(factory, atLock);
+
+            boolean returnWon;
+            IllegalStateException lossRejection;
+
+            try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+                Future<Boolean> returnAttempt = executor.submit(() ->
+                    attemptConcurrentReturn(coordinated, reportDate, returnDescription));
+
+                Future<IllegalStateException> lossAttempt = executor.submit(() -> {
+                    try {
+                        new JdbcLoanLossService(coordinated).reportLoss(
+                            LOAN_ID, STAFF_ID, reportDate, lossDescription);
+                        return null; // Loss was committed.
+                    } catch (IllegalStateException failure) {
+                        if (failure.getCause() != null) {
+                            throw failure; // A database or coordination failure must fail the test.
+                        }
+                        return failure;
+                    }
+                });
+
+                returnWon = returnAttempt.get(30, TimeUnit.SECONDS);
+                lossRejection = lossAttempt.get(30, TimeUnit.SECONDS);
+            }
+
+            check(atLock.getCount() == 0, "Both workers must reach the student lock.");
+            boolean lossWon = lossRejection == null;
+            check(returnWon != lossWon, "Exactly one of return and loss must succeed.");
+
+            if (returnWon) {
+                // Use the normal factory: this single attempt must not wait on a latch.
+                try {
+                    new JdbcLoanLossService(factory).reportLoss(
+                        LOAN_ID, STAFF_ID, reportDate, lossDescription);
+                    throw new AssertionError("A returned loan accepted a loss report.");
+                } catch (IllegalStateException expected) {
+                    check(expected.getCause() == null
+                            && expected.getClass() == lossRejection.getClass()
+                            && java.util.Objects.equals(expected.getMessage(),
+                                                        lossRejection.getMessage()),
+                        "Concurrent loss failed for a different reason: " + lossRejection);
+                }
+            }
+
+            try (Connection connection = factory.openConnection()) {
+                Loan loan = new JdbcLoanRepository(connection).findById(LOAN_ID)
+                    .orElseThrow(() -> new AssertionError("Loan disappeared."));
+                Item item = new JdbcItemRepository(connection).findById(ITEM_ID)
+                    .orElseThrow(() -> new AssertionError("Item disappeared."));
+
+                if (returnWon) {
+                    check(loan.getStatus() == LoanStatus.RETURNED, "Expected RETURNED loan.");
+                    check(item.getStatus() == ItemStatus.IN_STOCK && item.isAvailable(),
+                        "Returned item should be in stock and available.");
+                    check(reportDate.equals(loan.getReturnDate()), "Wrong return date.");
+                    check(loan.getLossReportedDate() == null, "Rejected loss left a loss date.");
+                    check(returnDescription.equals(loan.getReturnDescription()),
+                        "Rejected loss overwrote the return description.");
+                } else {
+                    check(loan.getStatus() == LoanStatus.CLOSED_LOST, "Expected CLOSED_LOST loan.");
+                    check(item.getStatus() == ItemStatus.LOST && !item.isAvailable(),
+                        "Lost item should be unavailable.");
+                    check(reportDate.equals(loan.getLossReportedDate()), "Wrong loss date.");
+                    check(loan.getReturnDate() == null, "Rejected return left a return date.");
+                    check(lossDescription.equals(loan.getReturnDescription()),
+                        "Rejected return overwrote the loss description.");
+                }
+
+                var charges = new JdbcChargeRepository(connection).findByStudentId(STUDENT_ID)
+                    .stream().filter(charge -> charge.getLoan().getId() == LOAN_ID).toList();
+
+                check(charges.size() == 1, "Expected one charge, found " + charges.size());
+                StudentCharge fee = charges.get(0);
+                check(fee.getChargeType() == ChargeType.LATE_FEE, "Expected a late fee.");
+                check(new BigDecimal("15.00").compareTo(fee.getAmount()) == 0,
+                    "Expected 15.00 MAD, found " + fee.getAmount());
+                check(!fee.isPaid(), "The late fee should be unpaid.");
+            }
+
+            System.out.println("PASS: concurrent return vs. loss: "
+                + (returnWon ? "return" : "loss")
+                + " won; stored loan, item, and single unpaid fee agree.");
         } finally {
             cleanup(factory);
         }
@@ -1268,7 +1425,7 @@ public class JdbcLoanReturnServiceTest {
         createFixtures(factory);
 
         try {
-            LocalDate lateReturnDate;
+            LocalDate reportDate;
 
             try (Connection connection = factory.openConnection()) {
                 Loan loan = new JdbcLoanRepository(connection)
@@ -1276,7 +1433,7 @@ public class JdbcLoanReturnServiceTest {
                         .orElseThrow(() -> new AssertionError(
                                 "Test loan was not found."));
 
-                lateReturnDate = loan.getDueDate().plusDays(3);
+                reportDate = loan.getDueDate().plusDays(3);
             }
 
             CountDownLatch bothAtStudentLock = new CountDownLatch(2);
@@ -1286,12 +1443,12 @@ public class JdbcLoanReturnServiceTest {
             try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
                 Future<Boolean> first = executor.submit(() -> attemptConcurrentReturn(
                         coordinatedFactory,
-                        lateReturnDate,
+                        reportDate,
                         "Concurrent return A."));
 
                 Future<Boolean> second = executor.submit(() -> attemptConcurrentReturn(
                         coordinatedFactory,
-                        lateReturnDate,
+                        reportDate,
                         "Concurrent return B."));
 
                 boolean firstSucceeded = first.get(30, TimeUnit.SECONDS);
@@ -1317,7 +1474,7 @@ public class JdbcLoanReturnServiceTest {
                     check(stored.getStatus() == LoanStatus.RETURNED,
                             "Loan should be returned.");
 
-                    check(lateReturnDate.equals(stored.getReturnDate()),
+                    check(reportDate.equals(stored.getReturnDate()),
                             "Wrong committed return date.");
 
                     check(
@@ -2225,5 +2382,201 @@ public class JdbcLoanReturnServiceTest {
         } finally {
             cleanup(factory);
         }
+    }
+
+    private static void testLossOnDueDate(ConnectionFactory factory) throws Exception {
+        createFixtures(factory);
+        try {
+            LocalDate dueDate;
+            try (Connection connection = factory.openConnection()) {
+                Loan original = new JdbcLoanRepository(connection).findById(LOAN_ID)
+                    .orElseThrow(() -> new AssertionError("Test loan was not found."));
+                dueDate = original.getDueDate();
+            }
+
+            Loan reported = new JdbcLoanLossService(factory).reportLoss(
+                LOAN_ID, STAFF_ID, dueDate, "Laptop reported missing."
+            );
+
+            // Check what the caller receives before reading anything back.
+            check(reported.getId() == LOAN_ID, "Wrong loan was returned.");
+            check(reported.getStatus() == LoanStatus.CLOSED_LOST,
+                "reportLoss should return the loan in its LOST state.");
+
+            try (Connection connection = factory.openConnection()) {
+                Loan storedLoan = new JdbcLoanRepository(connection).findById(LOAN_ID)
+                    .orElseThrow(() -> new AssertionError("Reported loan was not found."));
+                Item storedItem = new JdbcItemRepository(connection).findById(ITEM_ID)
+                    .orElseThrow(() -> new AssertionError("Reported item was not found."));
+
+                check(storedLoan.getStatus() == LoanStatus.CLOSED_LOST,
+                    "The loan's LOST status was not committed.");
+                check(storedItem.getStatus() == ItemStatus.LOST,
+                    "The item's LOST status was not committed.");
+
+                boolean hasCharge = new JdbcChargeRepository(connection)
+                    .findByStudentId(STUDENT_ID).stream()
+                    .anyMatch(charge -> charge.getLoan().getId() == LOAN_ID);
+
+                check(!hasCharge, "A loss reported on the due date should create no charge.");
+            }
+        } finally {
+            cleanup(factory);
+        }
+
+        System.out.println("PASS: due-date loss returned a LOST loan, "
+            + "committed both LOST statuses, and created no charge.");
+    }
+
+    private static void testLossThreeDaysLate(ConnectionFactory factory) throws Exception {
+        createFixtures(factory);
+        try {
+            LocalDate lossDate;
+            try (Connection connection = factory.openConnection()) {
+                Loan original = new JdbcLoanRepository(connection).findById(LOAN_ID)
+                    .orElseThrow(() -> new AssertionError("Test loan was not found."));
+                lossDate = original.getDueDate().plusDays(3);
+            }
+
+            Loan reported = new JdbcLoanLossService(factory).reportLoss(
+                LOAN_ID, STAFF_ID, lossDate, "Laptop reported missing."
+            );
+            check(reported.getStatus() == LoanStatus.CLOSED_LOST,
+                "reportLoss should return a CLOSED_LOST loan.");
+
+            try (Connection connection = factory.openConnection()) {
+                var charges = new JdbcChargeRepository(connection)
+                    .findByStudentId(STUDENT_ID).stream()
+                    .filter(charge -> charge.getLoan().getId() == LOAN_ID)
+                    .toList();
+
+                check(charges.size() == 1,
+                    "Expected one charge for the lost loan, found " + charges.size());
+
+                StudentCharge fee = charges.get(0);
+                check(fee.getChargeType() == ChargeType.LATE_FEE,
+                    "Expected a late fee, found " + fee.getChargeType());
+                check(fee.getAmount().compareTo(new BigDecimal("15.00")) == 0,
+                    "Expected 15.00 MAD for three late days, found " + fee.getAmount());
+                check(!fee.isPaid(), "The new late fee should be unpaid.");
+            }
+        } finally {
+            cleanup(factory);
+        }
+
+        System.out.println("PASS: loss reported three days late created exactly "
+            + "one unpaid 15.00 MAD late fee.");
+    }
+
+    private static void testRepeatedLossRejected(ConnectionFactory factory) throws Exception {
+        createFixtures(factory);
+        try {
+            LocalDate firstLossDate;
+            try (Connection connection = factory.openConnection()) {
+                Loan original = new JdbcLoanRepository(connection).findById(LOAN_ID)
+                    .orElseThrow(() -> new AssertionError("Test loan was not found."));
+                firstLossDate = original.getDueDate().plusDays(3);
+            }
+
+            JdbcLoanLossService service = new JdbcLoanLossService(factory);
+            String firstDescription = "Laptop missing after the lab session.";
+            service.reportLoss(LOAN_ID, STAFF_ID, firstLossDate, firstDescription);
+
+            int originalFeeId;
+            try (Connection connection = factory.openConnection()) {
+                var fees = new JdbcChargeRepository(connection)
+                    .findByStudentId(STUDENT_ID).stream()
+                    .filter(charge -> charge.getLoan().getId() == LOAN_ID)
+                    .toList();
+
+                check(fees.size() == 1, "First loss report should create one fee.");
+                originalFeeId = fees.get(0).getId();
+            }
+
+            try {
+                service.reportLoss(
+                    LOAN_ID, STAFF_ID, firstLossDate.plusDays(1), "Second loss report."
+                );
+                throw new AssertionError("Expected the second loss report to be rejected.");
+            } catch (IllegalStateException expected) {
+                // A database failure must not count as a successful rejection.
+                if (expected.getCause() != null) {
+                    throw new AssertionError("Unexpected failure during second report.", expected);
+                }
+            }
+
+            try (Connection connection = factory.openConnection()) {
+                Loan stored = new JdbcLoanRepository(connection).findById(LOAN_ID)
+                    .orElseThrow(() -> new AssertionError("Reported loan was not found."));
+
+                check(stored.getStatus() == LoanStatus.CLOSED_LOST,
+                    "The loan should still be CLOSED_LOST.");
+                check(firstLossDate.equals(stored.getLossReportedDate()),
+                    "The second report changed the original loss date.");
+                check(firstDescription.equals(stored.getReturnDescription()),"The second report changed the original loss description.");
+
+                var fees = new JdbcChargeRepository(connection)
+                    .findByStudentId(STUDENT_ID).stream()
+                    .filter(charge -> charge.getLoan().getId() == LOAN_ID)
+                    .toList();
+
+                check(fees.size() == 1, "Expected exactly one charge after the second report.");
+                StudentCharge fee = fees.get(0);
+                check(fee.getId() == originalFeeId, "The original fee was replaced.");
+                check(fee.getChargeType() == ChargeType.LATE_FEE, "Expected a late fee.");
+                check(fee.getAmount().compareTo(new BigDecimal("15.00")) == 0,
+                    "The original fee should still be 15.00 MAD.");
+                check(!fee.isPaid(), "The original fee should still be unpaid.");
+            }
+        } finally {
+            cleanup(factory);
+        }
+
+        System.out.println("PASS: repeated loss rejected; original details and fee preserved.");
+    }
+
+    private static void testLossMissingStaffRejected(ConnectionFactory factory) throws Exception {
+        createFixtures(factory);
+        try {
+            int missingStaffId = Integer.MAX_VALUE;
+            LocalDate reportDate;
+
+            try (Connection connection = factory.openConnection()) {
+                check(new JdbcStaffRepository(connection).findById(missingStaffId).isEmpty(),
+                    "Test setup: the missing staff ID is already in use.");
+
+                Loan loan = new JdbcLoanRepository(connection).findById(LOAN_ID)
+                    .orElseThrow(() -> new AssertionError("Test loan was not found."));
+                reportDate = loan.getDueDate().plusDays(3);
+            }
+
+            try {
+                new JdbcLoanLossService(factory).reportLoss(
+                    LOAN_ID, missingStaffId, reportDate, "Laptop reported missing.");
+                throw new AssertionError("Loss report accepted a nonexistent staff member.");
+            } catch (IllegalArgumentException expected) {
+                check(("Processing staff not found: " + missingStaffId).equals(expected.getMessage()),
+                    "Unexpected rejection: " + expected.getMessage());
+            }
+
+            try (Connection connection = factory.openConnection()) {
+                Loan loan = new JdbcLoanRepository(connection).findById(LOAN_ID)
+                    .orElseThrow(() -> new AssertionError("Loan disappeared after rejection."));
+                Item item = new JdbcItemRepository(connection).findById(ITEM_ID)
+                    .orElseThrow(() -> new AssertionError("Item disappeared after rejection."));
+
+                check(loan.getStatus() == LoanStatus.ACTIVE, "Loan should still be active.");
+                check(loan.getLossReportedDate() == null, "Rejected report left a loss date.");
+                check(item.getStatus() == ItemStatus.ON_LOAN, "Item should still be on loan.");
+
+                var charges = new JdbcChargeRepository(connection).findByStudentId(STUDENT_ID);
+                check(charges.stream().noneMatch(charge -> charge.getLoan().getId() == LOAN_ID),
+                    "Rejected report created a charge for the loan.");
+            }
+        } finally {
+            cleanup(factory);
+        }
+
+        System.out.println("PASS: missing processing staff rejected; loan and item unchanged, no fee.");
     }
 }

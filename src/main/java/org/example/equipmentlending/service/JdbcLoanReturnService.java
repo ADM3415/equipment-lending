@@ -19,6 +19,7 @@ import org.example.equipmentlending.repository.JdbcStudentRepository;
 import org.example.equipmentlending.repository.JdbcChargeRepository;
 import org.example.equipmentlending.repository.JdbcItemRepository;
 import org.example.equipmentlending.repository.JdbcLoanRepository;
+import org.example.equipmentlending.repository.JdbcRowLocks;
 import org.example.equipmentlending.repository.JdbcStaffRepository;
 import org.example.equipmentlending.repository.JdbcTeacherRepository;
 
@@ -31,57 +32,6 @@ public class JdbcLoanReturnService {
             throw new IllegalArgumentException("Connection factory must not be null.");
         }
         this.connectionFactory = connectionFactory;
-    }
-    private void lockStudent(Connection connection, int studentId) throws SQLException{
-        String sql = """
-            SELECT id
-            FROM students
-            WHERE id = ?
-            FOR UPDATE
-            """;
-        try (PreparedStatement statement = connection.prepareStatement(sql) ) {
-            statement.setInt(1, studentId);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    throw new IllegalArgumentException("Student not found: " + studentId);
-                }
-            }
-        }
-    }
-    private void lockItem(Connection connection, int itemId) throws SQLException{
-        String sql = """
-            SELECT id
-            FROM items
-            WHERE id = ?
-            FOR UPDATE
-            """;
-        try (PreparedStatement statement = connection.prepareStatement(sql) ) {
-            statement.setInt(1, itemId);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    throw new IllegalArgumentException("item not found: " + itemId);
-                }
-            }
-        }
-    }
-    private void lockLoan(Connection connection, int loanId, int expectedStudentId, int expectedItemId) throws SQLException {
-        String sql = """
-            SELECT student_id, item_id
-            FROM loans
-            WHERE id = ?
-            FOR UPDATE
-            """;
-        try (PreparedStatement statement = connection.prepareStatement(sql) ) {
-            statement.setInt(1, loanId);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    throw new IllegalArgumentException("Loan not found: " + loanId);
-                }
-                if(result.getInt("student_id") != expectedStudentId || result.getInt("item_id") != expectedItemId){
-                    throw new IllegalStateException("Loan references changed. Please retry the return.");
-                }
-            }
-        }
     }
     public Loan returnLoan(int loanId, MemberType returnedByType, int returnedById, int processedById, LocalDate returnDate, ItemCondition returnCondition, String description){
         if(loanId <= 0){
@@ -130,9 +80,10 @@ public class JdbcLoanReturnService {
                         itemId = result.getInt("item_id");
                     }
                 }
-                lockStudent(connection, studentId);
-                lockItem(connection, itemId);
-                lockLoan(connection, loanId, studentId, itemId);
+                JdbcRowLocks locks = new JdbcRowLocks(connection);
+                locks.lockStudent(studentId);
+                locks.lockItem(itemId);
+                locks.lockLoan(loanId, studentId, itemId);
                 Member returnedBy =  switch (returnedByType){
                 case STUDENT -> studentRepository.findById(returnedById)
                         .orElseThrow(() -> new IllegalArgumentException(

@@ -10,6 +10,7 @@ import org.example.equipmentlending.model.Item;
 import org.example.equipmentlending.model.Staff;
 import org.example.equipmentlending.repository.JdbcStaffRepository;
 import org.example.equipmentlending.repository.JdbcItemRepository;
+import org.example.equipmentlending.repository.JdbcRowLocks;
 
 public class JdbcItemRepairService {
     private final ConnectionFactory connectionFactory;
@@ -19,22 +20,6 @@ public class JdbcItemRepairService {
         }
         this.connectionFactory = connectionFactory;
     
-    }
-    private void lockItem(Connection connection, int itemId) throws SQLException{
-        String sql = """
-            SELECT id
-            FROM items
-            WHERE id = ?
-            FOR UPDATE
-            """;
-        try (PreparedStatement statement = connection.prepareStatement(sql) ) {
-            statement.setInt(1, itemId);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    throw new IllegalArgumentException("item not found: " + itemId);
-                }
-            }
-        }
     }
     public void markAsRepaired(int itemId, int processedById){
         if(itemId <= 0){
@@ -52,7 +37,8 @@ public class JdbcItemRepairService {
                 Staff processedBy = staffRepository.findById(processedById)
                                     .orElseThrow(() -> new IllegalArgumentException(
                             "Processing staff not found: " + processedById));
-                lockItem(connection, itemId);
+                JdbcRowLocks locks = new JdbcRowLocks(connection);
+                locks.lockItem(itemId);
                 Item item = itemRepository.findById(itemId)
                                     .orElseThrow(() -> new IllegalArgumentException(
                             "Item not found: " + itemId));
