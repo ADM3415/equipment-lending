@@ -1,13 +1,10 @@
 package org.example.equipmentlending.service;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import org.example.equipmentlending.database.ConnectionFactory;
 import org.example.equipmentlending.model.Item;
-import org.example.equipmentlending.model.Staff;
 import org.example.equipmentlending.repository.JdbcStaffRepository;
 import org.example.equipmentlending.repository.JdbcItemRepository;
 import org.example.equipmentlending.repository.JdbcRowLocks;
@@ -34,7 +31,7 @@ public class JdbcItemRepairService {
             JdbcItemRepository itemRepository = new JdbcItemRepository(connection);
             connection.setAutoCommit(false);
             try{
-                Staff processedBy = staffRepository.findById(processedById)
+                staffRepository.findById(processedById)
                                     .orElseThrow(() -> new IllegalArgumentException(
                             "Processing staff not found: " + processedById));
                 JdbcRowLocks locks = new JdbcRowLocks(connection);
