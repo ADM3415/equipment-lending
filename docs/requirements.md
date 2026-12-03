@@ -1,10 +1,9 @@
 # Working requirements
 
-Updated: 2 December 2026. These are project working rules and user clarifications, not a final client sign-off. Implementation and test status are tracked separately in progress.md.
-
+Updated: 3 December 2026. These are working project rules, not final client sign-off. Implementation and test evidence are tracked separately in [the progress ledger](progress.md).
 ## Loans and access
 
-- Staff record loans and returns and consult loan history and item location.
+- Staff record loans and returns, report lost equipment, and consult loan history and item location.
 - Teacher access to the application and precise permissions remain to be confirmed. Permission to physically return an item does not grant application access.
 - Only active students may borrow. A student may have at most two active loans; an item may have at most one active loan.
 - The working loan period is seven calendar days, without renewals in the first version.
@@ -28,12 +27,13 @@ Updated: 2 December 2026. These are project working rules and user clarification
 
 ## Loss and late fees
 
-- Loss is reported separately from physical return; retain the missing item's record.
-- Loss reporting records processing staff, report date, and a nonblank description. The report date must not precede borrowing.
-- Working late-fee rate: 5.00 MAD per calendar day after the due date, never negative; returning exactly on the due date incurs no late fee.
-- Stop late-fee accumulation on closure. For a loss workflow, the working cutoff is the loss-report date; transactional implementation and tests remain.
-- LOSS charge pricing and whether/how such a charge is created remain undecided. Do not invent a replacement-cost formula.
-- ChargeType.DAMAGE remains in the existing model/schema but is not a requirement to generate damage charges.
+- An existing staff member may report an item as lost only while the loan is `ACTIVE` and the item is `ON_LOAN`.
+- Record the processing staff member, loss-report date, and a nonblank description. The report date must not precede the borrow date.
+- An accepted loss report changes the loan to `CLOSED_LOST` and the item to `LOST`. Retain the item record. A loss is not a physical return: do not record a returner, return date, or return condition.
+- For either a return or a loss, charge 5.00 MAD per calendar day after the due date, up to and including the return or loss-report date. Closure on or before the due date incurs no late fee. For example, a loss reported three days late creates one unpaid `LATE_FEE` of 15.00 MAD.
+- A loan can be closed only once. If a return and a loss report compete, only one may succeed. A rejected attempt must not overwrite the accepted closure or create another fee.
+- The loan, item, and any late fee must be saved together. If a write fails, none of those changes may persist.
+- Loss reporting does not automatically create a `LOSS` charge. Whether to charge for replacement, and how to calculate that amount, remain open decisions.
 
 ## Charges and payment recording
 
@@ -55,8 +55,9 @@ Updated: 2 December 2026. These are project working rules and user clarification
 
 ## Open decisions
 
-- Loss-charge pricing and creation rules.
-- Invoice creation timing, delivery semantics, and reconciliation after commit failure.
+- Whether a replacement charge should be created for lost equipment and, if so, how it should be priced.
+- When to create an invoice for a persisted charge and what to do if it already has one: return the existing invoice or reject the request. The one-invoice-per-charge rule already applies.
+- How staff should reconcile an invoice when the email may have been delivered but its status could not be saved or committed.
 - Application permissions and final user interface.
 - Persisted repair-declaration audit details (the service and state preconditions are implemented).
 - Whether a smaller money business maximum is needed; precision and storage-limit validation are implemented.

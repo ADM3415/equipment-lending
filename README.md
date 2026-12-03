@@ -1,8 +1,8 @@
 # Equipment Lending
 
-A software engineering learning project for student equipment loans, returns, charges, payment recording, and invoices.
+A software engineering learning project for student equipment lending. It covers loan registration, returns, loss reports, repairs, charges, payments, and invoices.
 
-Status updated: 2 December 2026. Core JDBC persistence, loan registration, loan returns, item repair declaration, payment recording, and invoice dispatch are implemented. The user reported all 14 test classes passing together on 2 December 2026 after the payment and money-validation milestone. This documentation update does not represent a new test run or a completed application.
+Status updated: 3 December 2026. Core JDBC persistence, loan registration, returns, loss reporting, repair declaration, payment recording, and invoice dispatch are implemented. Invoice creation for an existing charge and the application UI are still pending.
 
 ## Implemented and tested
 
@@ -19,12 +19,16 @@ Status updated: 2 December 2026. Core JDBC persistence, loan registration, loan 
 - Transactional payment recording: partial/full payment, overpayment and paid-charge rejection, missing staff, rollback, and concurrent requests.
 - Payment/charge amounts up to 9,999,999,999.99 MAD, with no fractional centimes or silent rounding.
 - InvoiceDeliveryUncertainException for successful sending followed by save/commit failure.
+- Staff can report an active loan as lost. The loan becomes `CLOSED_LOST` and the item becomes `LOST`. Reporting on the due date creates no charge; reporting three days late creates one unpaid 15.00 MAD late fee.
+- Loss-reporting tests cover repeat reports, dates before borrowing, missing processing staff, and rollback after an item-save failure. In a coordinated return-versus-loss test, only one operation succeeded; the stored loan, item, and fee matched the winning operation.
 
 ## Current scope and next work
 
 Damage handling records condition and description and makes the item unavailable for lending. It does not create a damage assessment or damage charge. Late fees still apply. Item availability requires both GOOD condition and IN_STOCK status. Loan.markAsReturned already rejects missing or blank descriptions for non-GOOD conditions; dedicated integration tests now pass.
 
-Physical repairs are outside the project. JdbcItemRepairService lets staff declare an IN_STOCK, non-GOOD item fixed without rewriting historical loan records. It validates staff existence but does not persist a repair audit event. Transactional loss reporting, invoice-creation integration, and the user interface remain unfinished. Loss-charge pricing is unresolved. See [progress](docs/progress.md) for risks and next steps.
+Physical repairs are outside the project. JdbcItemRepairService lets staff declare an IN_STOCK, non-GOOD item fixed without rewriting historical loan records. It validates staff existence but does not persist a repair audit event.For a lost item, late fees are calculated through the loss-report date at 5.00 MAD per overdue calendar day. The system does not automatically create a replacement charge; replacement pricing remains undecided.
+
+The next workflow is creating an invoice for an existing charge. Saving and sending an existing invoice are already implemented. See [progress](docs/progress.md) for remaining work.
 
 ## Project layout
 
@@ -32,7 +36,7 @@ Physical repairs are outside the project. JdbcItemRepairService lets staff decla
 - `docs/class-design.md`: implemented responsibilities and planned services.
 - `docs/progress.md`: verified milestones, pending tests, and next steps.
 - `docs/study-notes.md`: software engineering learning notes.
-- `docs/diagrams/Loan.drawio`: updated use cases, selected class members/relationships, and JDBC service transaction boundaries (2 December 2026).
+- `docs/diagrams/Loan.drawio`: use cases, class relationships, JDBC transaction boundaries, and the loan lifecycle for returns and loss reports. Updated 3 December 2026.
 - `database/schema.sql`: exported MySQL schema.
 - `src/main/java/org/example/equipmentlending/`: Java application code.
 - `src/main/resources/`: application resources.

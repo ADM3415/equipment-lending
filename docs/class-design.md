@@ -1,6 +1,6 @@
 # Class design and responsibilities
 
-Updated: 2 December 2026. This inventory distinguishes existing implementation from planned work. Loan.drawio was updated on the same date: use cases, selected class members/relationships, and a separate JDBC services and transactions page. Planned services are marked explicitly; the diagram is not an exhaustive list of every method.
+Updated: 3 December 2026. This inventory distinguishes implemented responsibilities from planned work. `docs/diagrams/Loan.drawio` shows use cases, selected class relationships, JDBC transactions, and the loan lifecycle for returns and loss reports. The diagram does not list every method.
 
 | Package | Type/group | Responsibility and status |
 | --- | --- | --- |
@@ -22,7 +22,10 @@ Updated: 2 December 2026. This inventory distinguishes existing implementation f
 | repository | CSV invoice implementation | Earlier teaching/test implementation; JDBC is the database workflow |
 | service | JdbcItemRepairService | Validate staff, lock item, mark repaired, save and commit; rollback on failure |
 | service | JdbcPaymentService | Validate staff, lock charge before loading, add/save payment and commit; rollback on failure |
-| service | Loss reporting and invoice creation integration | Planned or incomplete |
+| repository | JdbcRowLocks | Acquire student, item, and loan row locks using the connection supplied by the service. When locking a loan, verify that it still references the expected student and item. |
+| service | LoanLossService | Apply loss rules to an active loan and its on-loan item. Save the loan and item changes and create a late fee when the report date is after the due date. |
+| service | JdbcLoanLossService | Validate inputs, resolve the processing staff member, acquire locks, and invoke LoanLossService. Commit before returning the updated loan; roll back on failure. |
+| service | Invoice creation for an existing charge | Planned. Invoice persistence and dispatch already exist; behavior for a repeated creation request is undecided. |
 
 ## Domain validation and persistence
 
@@ -31,6 +34,8 @@ Loan.markAsReturned validates the active state, authorized returner, required fi
 Item.markAsReturned updates the current condition and sets IN_STOCK. A damaged item may be physically in stock but remains unavailable because isAvailable also requires GOOD. Item.markAsRepaired requires IN_STOCK and non-GOOD condition, then changes condition to GOOD. The JDBC repair service preserves historical return condition/description; it does not persist repair audit attribution.
 
 StudentCharge and Payment use nullable Integer IDs for new records and assigned IDs for persisted/restored records. Rollback does not automatically erase an assigned ID in an in-memory object; stale IDs are rejected by repository checks. Partial and full payments are supported. Existing stored-payment checks cover ownership, identity, and immutable details; JdbcPaymentService locks the charge before loading its payment history and checks the updated remaining balance under that lock.
+
+A loss report closes the loan as `CLOSED_LOST` and marks the item `LOST`. The loan records the processing staff, loss-report date, and description. The description is stored in `returnDescription`, which is shared by both closure paths; a loss does not populate `returnDate`, `returnedBy`, or `returnCondition`. The ordinary late fee is 5.00 MAD per calendar day after the due date through the report date. No automatic replacement charge is created.
 
 ## Transactions and lock ordering
 
@@ -42,6 +47,8 @@ Invoice dispatch locks the invoice before loading/sending. Sending is an externa
 
 Repair locks the item before loading/mutating it. Payment locks the charge before loading payment history. Both use READ_COMMITTED and a caller-owned transaction. Current payment concurrency tests coordinate starts; they do not prove every interleaving or all cross-workflow consistency.
 
+Return and loss reporting both use `READ_COMMITTED`. They first read the borrower and item IDs to identify the rows to lock, then acquire locks in the same order: student → item → loan. The loan lock rechecks both references. The domain service then loads the loan under those locks before deciding whether it can still be closed. This matters when a return and a loss report compete for the same active loan: the second operation must see the closure committed by the first. Registration uses the same student → item order; repair needs only the item lock.
+
 ## Enums
 
 - MemberType: STUDENT, STAFF, TEACHER
@@ -49,7 +56,7 @@ Repair locks the item before loading/mutating it. Payment locks the charge befor
 - ItemCondition: GOOD, PHYSICAL_DAMAGE, SOFTWARE_ISSUE, UNSPECIFIED_DAMAGE
 - ItemStatus: IN_STOCK, ON_LOAN, LOST
 - LoanStatus: ACTIVE, RETURNED, CLOSED_LOST
-- ChargeType: LATE_FEE, DAMAGE, LOSS (DAMAGE exists but no automatic damage-charge workflow is required)
+- ChargeType: `LATE_FEE`, `DAMAGE`, `LOSS`. A damaged return or loss report may create an ordinary `LATE_FEE` when overdue. Neither workflow automatically creates a `DAMAGE` or `LOSS` charge. Replacement pricing remains undecided.
 
 ## Relationships and identifiers
 
