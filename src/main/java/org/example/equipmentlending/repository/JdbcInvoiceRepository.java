@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -35,7 +36,7 @@ public class JdbcInvoiceRepository implements InvoiceRepository {
     @Override 
     public Optional<Invoice> findById(int id){
         if (id <=0){
-            throw new IllegalArgumentException("invoice id must be positive.");
+            throw new IllegalArgumentException("Invoice id must be positive.");
         }
         String sql = """
             SELECT id, charge_id, issued_date, is_sent, last_send_attempt_at
@@ -59,6 +60,32 @@ public class JdbcInvoiceRepository implements InvoiceRepository {
         }
     }
     @Override 
+    public Optional<Invoice> findByChargeId(int chargeId){
+        if (chargeId <=0){
+            throw new IllegalArgumentException("Charge id must be positive.");
+        }
+        String sql = """
+            SELECT id, charge_id, issued_date, is_sent, last_send_attempt_at
+            FROM invoices
+            WHERE charge_id = ?
+            """;
+        try (PreparedStatement statement =
+                connection.prepareStatement(sql)){
+
+            statement.setInt(1, chargeId);
+            try (ResultSet result = statement.executeQuery()){
+                if(!result.next()){
+                    return Optional.empty();
+                }
+                Invoice invoice = readInvoice(result);
+                return Optional.of(invoice);
+            }
+        }
+        catch (SQLException exception){
+            throw new IllegalStateException("Could not find invoice with charge ID " + chargeId, exception);
+        }
+    }
+    @Override 
     public void save(Invoice invoice){
         if(invoice == null){
             throw new IllegalArgumentException("Invoice must not be null.");
@@ -67,6 +94,31 @@ public class JdbcInvoiceRepository implements InvoiceRepository {
         try {
             if (connection.getAutoCommit()) {
                 throw new IllegalStateException("Invoice saving requires a caller-managed transaction.");
+            }
+            if(invoice.getId() == null){
+                String insertSql = """
+                    INSERT INTO invoices (charge_id, issued_date, is_sent, last_send_attempt_at)
+                    VALUES (?, ?, ?, ?)
+                """;
+                try (PreparedStatement statement = connection.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS)) {
+                    statement.setInt(1, invoice.getCharge().getId());
+                    statement.setObject(2, invoice.getIssuedDate());
+                    statement.setBoolean(3, invoice.isSent());
+                    if(invoice.getLastSendAttemptAt() == null){
+                        statement.setNull(4, Types.TIMESTAMP);
+                    } 
+                    else{
+                        statement.setObject(4, invoice.getLastSendAttemptAt());
+                    }
+                    statement.executeUpdate();
+                    try (ResultSet keys = statement.getGeneratedKeys()) {
+                        if (!keys.next()) {
+                            throw new IllegalStateException("MySQL did not return an invoice ID.");
+                        }
+                        invoice.assignId(keys.getInt(1));
+                    }
+                }
+                return;
             }
             boolean exists = findById(invoice.getId()).isPresent();
             String sql = exists ? """

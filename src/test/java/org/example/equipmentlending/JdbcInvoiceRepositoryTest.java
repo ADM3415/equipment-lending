@@ -108,10 +108,38 @@ public class JdbcInvoiceRepositoryTest {
         charges.save(charge);
         check(charge.getId() != null && charge.getId() > 0,"Charge was not assigned a generated ID.");
         int chargeId = charge.getId();
-        // 1. Insert an unsent invoice.
+        check(chargeId != INVOICE_ID,"This test needs different charge and invoice IDs.");
+        check(invoices.findByChargeId(chargeId).isEmpty(),"A charge without an invoice should return Optional.empty().");
+        Savepoint beforeGeneratedInvoice = connection.setSavepoint();
+        try {
+            Invoice generated = new Invoice(charge, issuedDate);
+            check(generated.getId() == null, "New invoice should start without an ID.");
+
+            invoices.save(generated);
+
+            check(generated.getId() != null && generated.getId() > 0,
+                "Saving should assign a positive invoice ID.");
+
+            Invoice stored = invoices.findByChargeId(chargeId)
+                .orElseThrow(() -> new AssertionError("Generated invoice was not found."));
+
+            check(generated.getId().equals(stored.getId()),
+                "Assigned invoice ID does not match the stored ID.");
+            check(!stored.isSent() && stored.getLastSendAttemptAt() == null,
+                "Creating an invoice should leave it unsent with no send attempt.");
+        } finally {
+            connection.rollback(beforeGeneratedInvoice);
+            connection.releaseSavepoint(beforeGeneratedInvoice);
+        }
+                // 1. Insert an unsent invoice.
         Invoice invoice = new Invoice(INVOICE_ID, charge, issuedDate);
         invoices.save(invoice);
+        Invoice foundByCharge = invoices.findByChargeId(chargeId)
+            .orElseThrow(() -> new AssertionError("Invoice was not found by charge ID."));
+        check(foundByCharge.getId() == INVOICE_ID,"Charge lookup returned the wrong invoice.");
+        check(foundByCharge.getCharge().getId() == chargeId,"The invoice references the wrong charge.");
 
+        System.out.println("PASS: charge lookup was empty before creation and found the saved invoice.");
         Invoice loaded = loadInvoice(invoices);
 
         check(loaded.getId() == INVOICE_ID, "Wrong invoice ID.");

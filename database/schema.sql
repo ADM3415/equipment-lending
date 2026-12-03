@@ -23,15 +23,14 @@ DROP TABLE IF EXISTS `invoices`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `invoices` (
-  `id` int NOT NULL,
+  `id` int NOT NULL AUTO_INCREMENT,
   `charge_id` int NOT NULL,
   `issued_date` date NOT NULL,
   `is_sent` tinyint(1) NOT NULL DEFAULT '0',
   `last_send_attempt_at` datetime(6) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `charge_id` (`charge_id`),
-  CONSTRAINT `invoices_ibfk_1` FOREIGN KEY (`charge_id`) REFERENCES `student_charges` (`id`),
-  CONSTRAINT `invoices_chk_1` CHECK ((`id` > 0))
+  CONSTRAINT `invoices_ibfk_1` FOREIGN KEY (`charge_id`) REFERENCES `student_charges` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
