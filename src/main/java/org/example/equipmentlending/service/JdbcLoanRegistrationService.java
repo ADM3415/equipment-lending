@@ -1,8 +1,6 @@
 package org.example.equipmentlending.service;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.sql.SQLException;
 
@@ -14,6 +12,7 @@ import org.example.equipmentlending.model.Item;
 import org.example.equipmentlending.repository.JdbcChargeRepository;
 import org.example.equipmentlending.repository.JdbcItemRepository;
 import org.example.equipmentlending.repository.JdbcLoanRepository;
+import org.example.equipmentlending.repository.JdbcRowLocks;
 import org.example.equipmentlending.repository.JdbcStaffRepository;
 import org.example.equipmentlending.repository.JdbcStudentRepository;
 
@@ -24,38 +23,6 @@ public class JdbcLoanRegistrationService {
             throw new IllegalArgumentException("Connection factory must not be null.");
         }
         this.connectionFactory = connectionFactory;
-    }
-    private void lockStudent(Connection connection, int studentId) throws SQLException{
-        String sql = """
-            SELECT id
-            FROM students
-            WHERE id = ?
-            FOR UPDATE
-            """;
-        try (PreparedStatement statement = connection.prepareStatement(sql) ) {
-            statement.setInt(1, studentId);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    throw new IllegalArgumentException("Student not found: " + studentId);
-                }
-            }
-        }
-    }
-    private void lockItem(Connection connection, int itemId) throws SQLException{
-        String sql = """
-            SELECT id
-            FROM items
-            WHERE id = ?
-            FOR UPDATE
-            """;
-        try (PreparedStatement statement = connection.prepareStatement(sql) ) {
-            statement.setInt(1, itemId);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    throw new IllegalArgumentException("item not found: " + itemId);
-                }
-            }
-        }
     }
     public Loan registerLoan(int loanId, int studentId, int itemId, int registeredById, LocalDate borrowDate){
         if(loanId <= 0){
@@ -81,8 +48,9 @@ public class JdbcLoanRegistrationService {
             JdbcLoanRepository loanRepository = new JdbcLoanRepository(connection);
             JdbcChargeRepository chargeRepository = new JdbcChargeRepository(connection);
             try{
-                lockStudent(connection, studentId);
-                lockItem(connection, itemId);
+                JdbcRowLocks locks = new JdbcRowLocks(connection);
+                locks.lockStudent(studentId);
+                locks.lockItem(itemId);
                 Student student = studentRepository.findById(studentId)
                     .orElseThrow(() -> new IllegalArgumentException(
                         "Student not found: " + studentId
