@@ -37,6 +37,7 @@ public class StaffLoanReturnWindow {
 
     public static void open() {
         SwingUtilities.invokeLater(() -> {
+            StaffUiTheme.install();
             if (window != null && window.isDisplayable()) {
                 window.setExtendedState(JFrame.NORMAL);
                 window.toFront();
@@ -198,6 +199,8 @@ public class StaffLoanReturnWindow {
             buttonPanel.add(returnButton);
             window.add(buttonPanel, BorderLayout.SOUTH);
 
+            StaffUiTheme.decorateWorkflow(window, "LOANS", "Return equipment",
+                    "Record the return and the condition of the equipment.");
             window.setLocationRelativeTo(null);
             window.setVisible(true);
         });

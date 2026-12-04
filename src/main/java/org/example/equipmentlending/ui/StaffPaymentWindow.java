@@ -37,6 +37,7 @@ public class StaffPaymentWindow {
 
     public static void open() {
         SwingUtilities.invokeLater(() -> {
+            StaffUiTheme.install();
             if (window != null && window.isDisplayable()) {
                 window.setExtendedState(JFrame.NORMAL);
                 window.toFront();
@@ -223,6 +224,8 @@ public class StaffPaymentWindow {
                 worker.execute();
             });
 
+            StaffUiTheme.decorateWorkflow(frame, "FINANCE", "Record a payment",
+                    "Record a payment received outside the application.");
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
         });

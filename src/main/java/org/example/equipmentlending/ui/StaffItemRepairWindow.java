@@ -33,6 +33,7 @@ public class StaffItemRepairWindow {
 
     public static void open() {
         SwingUtilities.invokeLater(() -> {
+            StaffUiTheme.install();
             if (window != null && window.isDisplayable()) {
                 window.setExtendedState(JFrame.NORMAL);
                 window.toFront();
@@ -140,6 +141,8 @@ public class StaffItemRepairWindow {
                 worker.execute();
             });
 
+            StaffUiTheme.decorateWorkflow(frame, "EQUIPMENT", "Declare a repair",
+                    "Record that an item has been repaired.");
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
         });

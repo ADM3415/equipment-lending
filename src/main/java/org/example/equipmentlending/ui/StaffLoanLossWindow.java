@@ -36,6 +36,7 @@ public class StaffLoanLossWindow {
 
     public static void open() {
         SwingUtilities.invokeLater(() -> {
+            StaffUiTheme.install();
             if (window != null && window.isDisplayable()) {
                 window.setExtendedState(JFrame.NORMAL);
                 window.toFront();
@@ -183,6 +184,8 @@ public class StaffLoanLossWindow {
                 worker.execute();
             });
 
+            StaffUiTheme.decorateWorkflow(frame, "EQUIPMENT", "Report a loss",
+                    "Identify the loan and provide a description of the loss.");
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
         });

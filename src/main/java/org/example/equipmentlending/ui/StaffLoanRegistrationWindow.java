@@ -18,6 +18,7 @@ public class StaffLoanRegistrationWindow {
 
     public static void open() {
         SwingUtilities.invokeLater(() -> {
+            StaffUiTheme.install();
 
             if (window != null && window.isDisplayable()) {
                 window.setExtendedState(JFrame.NORMAL);
@@ -160,6 +161,8 @@ public class StaffLoanRegistrationWindow {
             buttonPanel.add(registerButton);
             window.add(buttonPanel, BorderLayout.SOUTH);
 
+            StaffUiTheme.decorateWorkflow(window, "LOANS", "Register a loan",
+                    "Enter the member, item, staff and borrowing date.");
             window.setLocationRelativeTo(null);
             window.setVisible(true);
         });

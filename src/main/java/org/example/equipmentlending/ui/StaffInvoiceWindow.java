@@ -36,6 +36,7 @@ public class StaffInvoiceWindow {
 
     public static void open() {
         SwingUtilities.invokeLater(() -> {
+            StaffUiTheme.install();
             if (window != null && window.isDisplayable()) {
                 window.setExtendedState(JFrame.NORMAL);
                 window.toFront();
@@ -283,6 +284,8 @@ public class StaffInvoiceWindow {
 
                 sendWorker.execute();
             });
+            StaffUiTheme.decorateWorkflow(window, "FINANCE", "Manage invoices",
+                    "Create or retrieve an invoice, then send it when ready.");
             window.setLocationRelativeTo(null);
             window.setVisible(true);
         });
