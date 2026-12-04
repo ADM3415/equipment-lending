@@ -114,7 +114,7 @@ public class JdbcPaymentServiceTest {
         );
     }
 
-    private static int createFixtures(
+    public  static int createFixtures(
             ConnectionFactory factory) throws Exception {
 
         try (Connection connection = factory.openConnection()) {
@@ -196,7 +196,7 @@ public class JdbcPaymentServiceTest {
         }
     }
 
-    private static void cleanup(
+    public static void cleanup(
             ConnectionFactory factory, int chargeId) throws Exception {
 
         try (Connection connection = factory.openConnection()) {
@@ -214,7 +214,8 @@ public class JdbcPaymentServiceTest {
                     "SELECT member_id FROM staff WHERE id = ?",
                     STAFF_ID
                 );
-
+                delete(connection, 
+                    "DELETE FROM invoices WHERE charge_id = ?", chargeId);
                 delete(connection,
                     "DELETE FROM payments WHERE charge_id = ?", chargeId);
                 delete(connection,

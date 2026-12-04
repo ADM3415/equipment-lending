@@ -2,8 +2,6 @@ package org.example.equipmentlending.service;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 
@@ -14,6 +12,7 @@ import org.example.equipmentlending.model.Staff;
 import org.example.equipmentlending.model.StudentCharge;
 
 import org.example.equipmentlending.repository.JdbcChargeRepository;
+import org.example.equipmentlending.repository.JdbcRowLocks;
 import org.example.equipmentlending.repository.JdbcStaffRepository;
 
 public class JdbcPaymentService {
@@ -23,22 +22,6 @@ public class JdbcPaymentService {
             throw new IllegalArgumentException("Connection factory must not be null.");
         }
         this.connectionFactory = connectionFactory;
-    }
-    private void lockCharge(Connection connection, int chargeId) throws SQLException{
-        String sql = """
-            SELECT id
-            FROM student_charges
-            WHERE id = ?
-            FOR UPDATE
-            """;
-        try (PreparedStatement statement = connection.prepareStatement(sql) ) {
-            statement.setInt(1, chargeId);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    throw new IllegalArgumentException("Charge not found: " + chargeId);
-                }
-            }
-        }
     }
     public Payment recordPayment(int chargeId, BigDecimal amount, LocalDate paymentDate, String receiptReference, int processedById){
         if(chargeId <=0){
@@ -65,7 +48,8 @@ public class JdbcPaymentService {
                 Staff processedBy = staffRepository.findById(processedById)
                                     .orElseThrow(() -> new IllegalArgumentException(
                             "Processing staff not found: " + processedById));
-                lockCharge(connection, chargeId);
+                JdbcRowLocks locks = new JdbcRowLocks(connection);
+                locks.lockCharge(chargeId);
                 StudentCharge charge = chargeRepository.findById(chargeId)
                                     .orElseThrow(() -> new IllegalArgumentException(
                             "Charge not found: " + chargeId));

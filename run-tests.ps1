@@ -17,6 +17,7 @@ $tests = @(
     "JdbcLoanRegistrationServiceTest"
     "JdbcLoanReturnServiceTest"
     "JdbcPaymentServiceTest"
+    "JdbcInvoiceCreationServiceTest"
 )
 
 Push-Location $PSScriptRoot

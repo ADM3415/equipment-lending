@@ -65,4 +65,20 @@ public class JdbcRowLocks {
             }
         }
     }
+    public  void lockCharge(int chargeId) throws SQLException{
+        String sql = """
+            SELECT id
+            FROM student_charges
+            WHERE id = ?
+            FOR UPDATE
+            """;
+        try (PreparedStatement statement = connection.prepareStatement(sql) ) {
+            statement.setInt(1, chargeId);
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    throw new IllegalArgumentException("Charge not found: " + chargeId);
+                }
+            }
+        }
+    }
 }
