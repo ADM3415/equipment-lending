@@ -35,18 +35,22 @@ public final class JdbcStaffRecordsRepository {
     public static final int PAGE_SIZE=50;
     public record Page(List<String[]> rows,boolean hasNext){}
     public Page find(RecordType type,String term,String status,int page) throws SQLException {
-        if(page<0)throw new IllegalArgumentException("Invalid page");
+        return find(type,term,status,page,PAGE_SIZE);
+    }
+    public Page find(RecordType type,String term,String status,int page,int pageSize) throws SQLException {
+        if(page<0 || pageSize<1 || pageSize>PAGE_SIZE)throw new IllegalArgumentException("Invalid page");
+        boolean studentFilter=type==RecordType.LOANS && term.trim().matches("student:[0-9]+");
         boolean filtered=!"All statuses".equals(status);
         if(filtered && !List.of(type.statuses()).contains(status))throw new IllegalArgumentException("Invalid status");
-        String sql=type.select+" WHERE LOCATE(LOWER(?),LOWER("+type.searchable+"))>0"
+        String sql=type.select+(studentFilter?" WHERE s.id=?":" WHERE LOCATE(LOWER(?),LOWER("+type.searchable+"))>0")
             +(filtered?" AND ("+type.status+")=?":"")+" ORDER BY "+type.id+" DESC LIMIT ? OFFSET ?";
         try(Connection c=new ConnectionFactory().openConnection();PreparedStatement p=c.prepareStatement(sql)){
-            p.setQueryTimeout(10);int n=1;p.setString(n++,term.trim());if(filtered)p.setString(n++,status);
-            p.setInt(n++,PAGE_SIZE+1);p.setLong(n,(long)page*PAGE_SIZE);
+            p.setQueryTimeout(10);int n=1;if(studentFilter)p.setString(n++,term.trim().substring(8));else p.setString(n++,term.trim());if(filtered)p.setString(n++,status);
+            p.setInt(n++,pageSize+1);p.setLong(n,(long)page*pageSize);
             try(ResultSet r=p.executeQuery()){
                 List<String[]> rows=new ArrayList<>();boolean more=false;
                 while(r.next()){
-                    if(rows.size()==PAGE_SIZE){more=true;break;}
+                    if(rows.size()==pageSize){more=true;break;}
                     String[] row=new String[type.columns.length];
                     for(int i=0;i<row.length;i++){String value=r.getString(i+1);row[i]=value==null?"—":value;}
                     rows.add(row);
