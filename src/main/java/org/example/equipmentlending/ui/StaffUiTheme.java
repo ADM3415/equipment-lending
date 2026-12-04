@@ -174,7 +174,9 @@ final class StaffUiTheme {
             if (field instanceof JTextArea description) {
                 JScrollPane descriptionScroll = new JScrollPane(description);
                 cleanScroll(descriptionScroll,false);
-                descriptionScroll.setPreferredSize(new Dimension(210, 54));
+                descriptionScroll.putClientProperty("staffDescriptionScroll", true);
+                styleDescription(descriptionScroll);
+                descriptionScroll.setPreferredSize(new Dimension(210, 76));
                 display = descriptionScroll;
             }
             display.setPreferredSize(new Dimension(210,Math.max(28,display.getPreferredSize().height)));
@@ -283,6 +285,25 @@ final class StaffUiTheme {
         scroll.getVerticalScrollBar().setUnitIncrement(16);
     }
 
+    private static void styleDescription(JScrollPane scroll) {
+        scroll.setBorder(BorderFactory.createLineBorder(LINE, 1, true));
+        scroll.setOpaque(true);
+        scroll.setBackground(RESULT_BACKGROUND);
+        scroll.getViewport().setOpaque(true);
+        scroll.getViewport().setBackground(RESULT_BACKGROUND);
+        scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        if (scroll.getViewport().getView() instanceof JTextArea area) {
+            area.setOpaque(true);
+            area.setBackground(RESULT_BACKGROUND);
+            area.setForeground(INK);
+            area.setCaretColor(INK);
+            area.setMargin(new Insets(6, 8, 6, 8));
+            area.setLineWrap(true);
+            area.setWrapStyleWord(true);
+        }
+    }
+
     private static final class SlimScrollBarUI extends BasicScrollBarUI {
         private final boolean sidebar;
         SlimScrollBarUI(boolean sidebar) { this.sidebar = sidebar; }
@@ -359,6 +380,7 @@ final class StaffUiTheme {
         if(c instanceof JScrollPane scroll && scroll.getClientProperty("staffCleanScroll") instanceof String role) {
             cleanScroll(scroll, "sidebar".equals(role));
             if(Boolean.TRUE.equals(scroll.getClientProperty("staffResultScroll"))) scroll.setBorder(BorderFactory.createLineBorder(LINE,1,true));
+            if(Boolean.TRUE.equals(scroll.getClientProperty("staffDescriptionScroll"))) styleDescription(scroll);
         }
         if(c instanceof JTextArea area)updateFeedback(area);
     }
