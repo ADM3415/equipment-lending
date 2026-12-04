@@ -1,6 +1,6 @@
 # Working requirements
 
-Updated: 3 December 2026. These are working project rules, not final client sign-off. Implementation and test evidence are tracked separately in [the progress ledger](progress.md).
+Updated: 4 December 2026. These are working project rules, not final client sign-off. Implementation and test evidence are tracked separately in [the progress ledger](progress.md).
 ## Loans and access
 
 - Staff record loans and returns, report lost equipment, and consult loan history and item location.
@@ -50,15 +50,24 @@ Updated: 3 December 2026. These are working project rules, not final client sign
 - An invoice requires a persisted charge. A charge may exist before an invoice is generated; the database permits at most one invoice per charge.
 - Record sending attempts and successful-send state. Failed resends preserve previous success. Failed sending must permit retry.
 - Loan/item/charge changes within a workflow must commit together or roll back together; report failures rather than false success.
-- Email delivery is external to the database transaction. Successful sending followed by save/commit failure cannot retract the email. InvoiceDeliveryUncertainException identifies this outcome; a test injects failure before actual commit and verifies rollback and propagation. User-facing retry/reconciliation remains to be defined. A sender failure plus a persistence failure preserves the persistence failure with the send failure suppressed.
+- Email delivery is external to the database transaction. Successful sending followed by save/commit failure cannot retract the email. InvoiceDeliveryUncertainException identifies this outcome; a test injects failure before actual commit and verifies rollback and propagation. The UI warns of uncertainty and requires a reload before another attempt; a formal reconciliation policy remains to be defined. A sender failure plus a persistence failure preserves the persistence failure with the send failure suppressed.
 - No exactly-once email-delivery guarantee is currently provided.
+
+## Staff application requirements
+
+- Provide a dashboard linking registration, return, loss, repair, payment and invoice workflows.
+- Accept role-specific IDs, validate input format, show outcomes and prevent repeated submissions while a worker is active.
+- Staff explicitly create or view an invoice by charge ID; return the existing invoice without changing issue date or sending history.
+- Require confirmation before invoice dispatch and payment recording. Refresh invoice details after successful dispatch and distinguish uncertain delivery from ordinary failure.
+- Keep the UI responsive during JDBC and SMTP operations. Reuse an existing child window and allow closing it independently.
+- Staff identity is currently supplied as an ID; authentication and authorization are not implemented. Loan history and item-location consultation remain requirements, not dedicated implemented screens.
 
 ## Open decisions
 
 - Whether a replacement charge should be created for lost equipment and, if so, how it should be priced.
-- When to create an invoice for a persisted charge and what to do if it already has one: return the existing invoice or reject the request. The one-invoice-per-charge rule already applies.
+- Whether automatic invoice creation should ever be added; current creation is explicitly requested by staff.
 - How staff should reconcile an invoice when the email may have been delivered but its status could not be saved or committed.
-- Application permissions and final user interface.
+- Authentication, application permissions, history/location browsing screens and visual modernization.
 - Persisted repair-declaration audit details (the service and state preconditions are implemented).
 - Whether a smaller money business maximum is needed; precision and storage-limit validation are implemented.
 - Whether any maximum number of charges per loan is required; the earlier maximum-three idea is not a validated invariant.

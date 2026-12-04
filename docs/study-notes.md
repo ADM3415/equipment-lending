@@ -16,3 +16,12 @@ This is a relevant discussion summary, not a verbatim chat export.
 - Preserve historical return information even after an item's current condition changes.
 
 Learning approach: discuss each design choice, let the learner propose a solution, then review it before implementation.
+
+## UI milestone
+
+- Swing event dispatch thread owns component updates; SwingWorker performs blocking work off that thread.
+- Dependency inversion allows simulated and real InvoiceSender implementations without changing dispatch logic.
+- UI validation improves feedback but never replaces domain validation.
+- DRY: centralize invoice display in selection logic; refresh persisted state rather than reusing stale objects.
+- Idempotent invoice creation is distinct from email resend, which has an external side effect.
+- Disabling controls reduces duplicate submissions but does not replace database locking.

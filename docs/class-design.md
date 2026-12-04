@@ -1,6 +1,6 @@
 # Class design and responsibilities
 
-Updated: 3 December 2026. This inventory distinguishes implemented responsibilities from planned work. `docs/diagrams/Loan.drawio` shows use cases, selected class relationships, JDBC transactions, and the loan lifecycle for returns and loss reports. The diagram does not list every method.
+Updated: 4 December 2026. This inventory distinguishes implemented responsibilities from planned work. `docs/diagrams/Loan.drawio` shows use cases, selected class relationships, JDBC transactions, and the loan lifecycle for returns and loss reports. The diagram does not list every method.
 
 | Package | Type/group | Responsibility and status |
 | --- | --- | --- |
@@ -19,13 +19,13 @@ Updated: 3 December 2026. This inventory distinguishes implemented responsibilit
 | service | InvoiceService, InvoiceSendException, InvoiceDeliveryUncertainException | Record attempt/send outcome; distinguish send failure from successful sending followed by persistence failure |
 | service | JdbcInvoiceDispatcher | Load/lock invoice and manage dispatch persistence transaction |
 | notification | InvoiceSender, EmailInvoiceSender | Sending contract and email implementation |
-| repository | CSV invoice implementation | Earlier teaching/test implementation; JDBC is the database workflow |
 | service | JdbcItemRepairService | Validate staff, lock item, mark repaired, save and commit; rollback on failure |
 | service | JdbcPaymentService | Validate staff, lock charge before loading, add/save payment and commit; rollback on failure |
-| repository | JdbcRowLocks | Acquire student, item, and loan row locks using the connection supplied by the service. When locking a loan, verify that it still references the expected student and item. |
+| repository | JdbcRowLocks | Acquire student, item, loan, charge and invoice row locks using the connection supplied by the service. When locking a loan, verify that it still references the expected student and item. |
 | service | LoanLossService | Apply loss rules to an active loan and its on-loan item. Save the loan and item changes and create a late fee when the report date is after the due date. |
 | service | JdbcLoanLossService | Validate inputs, resolve the processing staff member, acquire locks, and invoke LoanLossService. Commit before returning the updated loan; roll back on failure. |
-| service | Invoice creation for an existing charge | Planned. Invoice persistence and dispatch already exist; behavior for a repeated creation request is undecided. |
+| service | JdbcInvoiceCreationService | Lock charge, return existing invoice or create and commit one new invoice |
+| ui | StaffDashboard and six workflow windows | Navigation, input validation, asynchronous service calls and result display |
 
 ## Domain validation and persistence
 
@@ -66,3 +66,22 @@ Student/staff/teacher table IDs are distinct from the internal members.id. retur
 
 Use BigDecimal for money, LocalDate for calendar dates, and LocalDateTime for send-attempt timestamps. Both Payment and StudentCharge constructors enforce positive amounts <= 9,999,999,999.99 MAD, reject fractional centimes, and normalize to scale 2 with RoundingMode.UNNECESSARY. Trailing zeros such as 5.000 are accepted. Interface implementations use realization arrows in UML; persistent collaborators are associations, whereas parameter-only use may be a dependency. Avoid duplicating association fields in diagrams.
 
+
+## Staff interface
+
+The Java Swing entry point is `org.example.equipmentlending.ui.StaffDashboard`. It opens six workflow windows:
+
+| Window | Inputs / action | Backend |
+| --- | --- | --- |
+| StaffLoanRegistrationWindow | Loan, student, item and staff IDs; borrowing date | JdbcLoanRegistrationService.registerLoan |
+| StaffLoanReturnWindow | Loan ID, returner type and ID, processing staff ID, date, condition, description | JdbcLoanReturnService.returnLoan |
+| StaffLoanLossWindow | Loan ID, processing staff ID, report date, description | JdbcLoanLossService.reportLoss |
+| StaffItemRepairWindow | Item ID and processing staff ID | JdbcItemRepairService.markAsRepaired |
+| StaffPaymentWindow | Charge ID, amount, date, receipt reference, processing staff ID | JdbcPaymentService.recordPayment |
+| StaffInvoiceWindow | Charge ID; create/view and send/resend | JdbcInvoiceCreationService, JdbcInvoiceDispatcher, JdbcInvoiceRepository (refresh) |
+
+Each child window uses `open()`, a static frame reference and `isDisplayable()` to reuse an existing window; closing a child disposes it without closing the dashboard. Swing components are created on the event dispatch thread; `SwingWorker` runs database/email operations in the background and updates the UI on completion. Input controls are disabled during operations. The UI validates input format; services retain business validation and transaction ownership. Staff IDs are entered manually, not derived from an authenticated session. The interface is functional, not a finalized visual design.
+
+Invoice creation returns an existing invoice unchanged when the charge already has one. The invoice window confirms send/resend, uses `EmailInvoiceSender`, refreshes persisted details after successful dispatch, and requires a reload after a failed or uncertain dispatch. Changing the charge ID clears the selection. A failed refresh is distinct from a failed send. A failed resend preserves prior successful-send state; the last-attempt timestamp may change. Payment recording confirms the amount and receipt and clears those fields on success to reduce accidental repetition; it does not process money externally.
+
+Invoice creation uses READ_COMMITTED and locks the charge before checking for an existing invoice. Payment uses the same charge lock before reading payment history. The UI does not own write transactions.
