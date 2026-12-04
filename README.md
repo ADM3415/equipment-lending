@@ -2,7 +2,7 @@
 
 A software engineering learning project for student equipment lending. It covers loan registration, returns, loss reports, repairs, charges, payments, and invoices.
 
-Status updated: 4 December 2026. Core JDBC persistence, loan registration, returns, loss reporting, repair declaration, payment recording, and invoice dispatch are implemented. Invoice creation and the six-workflow Swing staff interface are implemented. The user reports all six UI workflows tested successfully. Authentication/permissions and visual modernization remain pending.
+Status updated: 4 December 2026. Core JDBC persistence, loan registration, returns, loss reporting, repair declaration, payment recording, and invoice dispatch are implemented. Invoice creation and the six-workflow Swing staff interface are implemented. The user reports all six UI workflows tested successfully. The final single-window UI, records browser, productivity upgrades and visual polish are implemented. The user reports all backend tests and all ten UI regression checks passed. Authentication and administrative extensions are outside the current release scope.
 
 ## Implemented and tested
 
@@ -32,9 +32,9 @@ Invoice creation is explicit and idempotent by charge: repeat requests return th
 
 ## Staff interface
 
-The Java Swing entry point is `org.example.equipmentlending.ui.StaffDashboard`. It opens six workflow windows:
+The Java Swing entry point is `org.example.equipmentlending.ui.StaffDashboard`. It provides six embedded workflow panels:
 
-| Window | Inputs / action | Backend |
+| Panel factory class | Inputs / action | Backend |
 | --- | --- | --- |
 | StaffLoanRegistrationWindow | Loan, student, item and staff IDs; borrowing date | JdbcLoanRegistrationService.registerLoan |
 | StaffLoanReturnWindow | Loan ID, returner type and ID, processing staff ID, date, condition, description | JdbcLoanReturnService.returnLoan |
@@ -43,7 +43,9 @@ The Java Swing entry point is `org.example.equipmentlending.ui.StaffDashboard`. 
 | StaffPaymentWindow | Charge ID, amount, date, receipt reference, processing staff ID | JdbcPaymentService.recordPayment |
 | StaffInvoiceWindow | Charge ID; create/view and send/resend | JdbcInvoiceCreationService, JdbcInvoiceDispatcher, JdbcInvoiceRepository (refresh) |
 
-Each child window uses `open()`, a static frame reference and `isDisplayable()` to reuse an existing window; closing a child disposes it without closing the dashboard. Swing components are created on the event dispatch thread; `SwingWorker` runs database/email operations in the background and updates the UI on completion. Input controls are disabled during operations. The UI validates input format; services retain business validation and transaction ownership. Staff IDs are entered manually, not derived from an authenticated session. The interface is functional, not a finalized visual design.
+The entry point `org.example.equipmentlending.ui.StaffDashboard` creates one `JFrame` on the Swing event dispatch thread. A persistent sidebar and `CardLayout` switch between the overview, six operation panels and `StaffRecordsPanel`. The six legacy `*Window` class names are retained, but their `createPanel()` methods now return embedded `JPanel` instances, not independent windows. Pages are created lazily and normally retain form state. Contextual actions may replace an existing form after confirmation; prefill does not submit an operation. `SwingWorker` handles JDBC/SMTP work off the event dispatch thread; busy operation panels disable navigation, theme switching and closing while work is pending. Services retain business validation and transaction ownership. Staff IDs are supplied manually, not authenticated.
+
+`StaffUiTheme` centralizes FlatLaf styling, light/dark palettes, local theme preferences, adaptive layouts, status feedback and multiline input styling. `StaffFieldTools` provides searchable ID selectors and calendar inputs. `JdbcStaffReadRepository` supplies parameterized read-only searches (up to 100 matches) and dashboard counts: active loans, GOOD/IN_STOCK equipment, active loans with due date before today, and unpaid charges. `JdbcStaffRecordsRepository` supplies paged read-only projections for equipment, loans, students, charges and invoices; `StaffRecordsPanel` displays filters, sortable current-page columns, record details and CSV export of the current displayed page only. Global search identifies matching record categories and opens the selected category with the search term. Contextual actions open eligible operation forms with IDs filled, or filter loan history by student; all writes still require the normal service validation. Scrolling remains available when content cannot fit. Keyboard shortcuts: Ctrl+F search, Ctrl+0 dashboard, Ctrl+1 registration, Ctrl+2 returns, Ctrl+3 records.
 
 Invoice creation returns an existing invoice unchanged when the charge already has one. The invoice window confirms send/resend, uses `EmailInvoiceSender`, refreshes persisted details after successful dispatch, and requires a reload after a failed or uncertain dispatch. Changing the charge ID clears the selection. A failed refresh is distinct from a failed send. A failed resend preserves prior successful-send state; the last-attempt timestamp may change. Payment recording confirms the amount and receipt and clears those fields on success to reduce accidental repetition; it does not process money externally.
 
@@ -53,7 +55,7 @@ Invoice creation returns an existing invoice unchanged when the charge already h
 - `docs/class-design.md`: implemented responsibilities and planned services.
 - `docs/progress.md`: verified milestones, pending tests, and next steps.
 - `docs/study-notes.md`: software engineering learning notes.
-- `docs/diagrams/Loan.drawio`: use cases, class relationships, JDBC transaction boundaries, and the loan lifecycle for returns and loss reports. Updated 4 December 2026 with an additional staff UI architecture page.
+- `docs/diagrams/Loan.drawio`: use cases, class relationships, JDBC transaction boundaries, and the loan lifecycle for returns and loss reports. Updated 4 December 2026 with the final single-window staff UI architecture page.
 - `database/schema.sql`: exported MySQL schema.
 - `src/main/java/org/example/equipmentlending/`: Java application code.
 - `src/main/resources/`: application resources.
@@ -90,7 +92,7 @@ The runner disables Connector/J's abandoned-connection cleanup thread for these 
 With database environment variables configured in the same PowerShell session, run from the project root (adjust Maven path if necessary):
 
 ```powershell
-& "C:\tools\apache-maven-3.9.16\bin\mvn.cmd" clean compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=org.example.equipmentlending.ui.StaffDashboard" "-Dcom.mysql.cj.disableAbandonedConnectionCleanup=true"
+& "C:\tools\apache-maven-3.9.16\bin\mvn.cmd" compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=org.example.equipmentlending.ui.StaffDashboard" "-Dcom.mysql.cj.disableAbandonedConnectionCleanup=true"
 ```
 
 For real email dispatch, configure `SMTP_USERNAME` and `SMTP_PASSWORD` in that session using a Gmail account and its app password. Never commit credentials. Use a test database and a recipient you control for testing. The sender reads the student's university email and sends the invoice text; SMTP acceptance is not proof of inbox delivery.

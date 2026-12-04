@@ -1,8 +1,8 @@
 # Progress ledger
 
-Snapshot: 4 December 2026 — functional staff UI milestone.
+Snapshot: 4 December 2026 — final tested staff UI milestone.
 
-Evidence: implementation reviewed in conversation, supplied test output, and the user's latest confirmation that the full suite passes. All 14 executable test classes are reported passing together. This documentation update is not a new execution of the suite or a fresh audit of every source file.
+Evidence: implementation reviewed in conversation, supplied test output, and the user's latest confirmation that the full suite passes. The user reports the current 15-class custom runner passed; the Maven log separately shows 15 compiled test sources but zero executed Surefire tests. This documentation update is not a new execution of the suite or a fresh audit of every source file.
 
 ## Milestones
 
@@ -20,8 +20,8 @@ Evidence: implementation reviewed in conversation, supplied test output, and the
 | Invoice dispatch | Failed attempts/resends/concurrency; successful-send persistence failure classified as uncertain |
 | Transactional loss reporting | Implemented and tested: a staff loss report closes the loan as `CLOSED_LOST`, marks the item `LOST`, and applies late fees through the report date. |
 | Invoice creation integration | Implemented; repeat and concurrency tests present |
-| Staff UI | Six workflows implemented; user reports successful testing |
-| Authentication and permissions | Pending |
+| Staff UI | Single-window V5 plus final polish; all ten UI regression checks reported passed |
+| Authentication and permissions | Excluded from current release scope |
 | Documentation / draw.io | Refreshed for this milestone |
 
 ## Return and repair coverage
@@ -78,17 +78,17 @@ Concurrency start gates coordinate tasks but do not guarantee simultaneous arriv
 1. Recurring missing-class/build-output errors recover after a clean rebuild; root cause unconfirmed. At one failure source and class files both existed. Investigate classpath/output accessibility and concurrent builds if it returns; do not attribute it to Drive or the IDE without evidence.
 2. Loss reporting is implemented. The open policy question is whether a lost item should incur a separate replacement charge and, if so, how to price it. The current workflow creates no automatic replacement charge.
 3. Automatic invoice creation policy and uncertain-delivery reconciliation remain open.
-4. Authentication/permissions, visual modernization, history/location browsing and repair audit attribution remain incomplete or undecided.
+4. Authentication/permissions are excluded from this release; repair audit attribution remains an open policy. Visual modernization and history/location browsing are implemented.
 5. Cross-workflow lock ordering and payment-versus-borrowing consistency need consideration when extending workflows.
 6. Receipt uniqueness/idempotency and a smaller monetary business cap are not established requirements. The current maximum follows DECIMAL(12,2).
 
-## December 4 milestone
+## December 4 milestone — final UI
 
 ## Staff interface
 
-The Java Swing entry point is `org.example.equipmentlending.ui.StaffDashboard`. It opens six workflow windows:
+The Java Swing entry point is `org.example.equipmentlending.ui.StaffDashboard`. It provides six embedded workflow panels:
 
-| Window | Inputs / action | Backend |
+| Panel factory class | Inputs / action | Backend |
 | --- | --- | --- |
 | StaffLoanRegistrationWindow | Loan, student, item and staff IDs; borrowing date | JdbcLoanRegistrationService.registerLoan |
 | StaffLoanReturnWindow | Loan ID, returner type and ID, processing staff ID, date, condition, description | JdbcLoanReturnService.returnLoan |
@@ -97,16 +97,39 @@ The Java Swing entry point is `org.example.equipmentlending.ui.StaffDashboard`. 
 | StaffPaymentWindow | Charge ID, amount, date, receipt reference, processing staff ID | JdbcPaymentService.recordPayment |
 | StaffInvoiceWindow | Charge ID; create/view and send/resend | JdbcInvoiceCreationService, JdbcInvoiceDispatcher, JdbcInvoiceRepository (refresh) |
 
-Each child window uses `open()`, a static frame reference and `isDisplayable()` to reuse an existing window; closing a child disposes it without closing the dashboard. Swing components are created on the event dispatch thread; `SwingWorker` runs database/email operations in the background and updates the UI on completion. Input controls are disabled during operations. The UI validates input format; services retain business validation and transaction ownership. Staff IDs are entered manually, not derived from an authenticated session. The interface is functional, not a finalized visual design.
+The entry point `org.example.equipmentlending.ui.StaffDashboard` creates one `JFrame` on the Swing event dispatch thread. A persistent sidebar and `CardLayout` switch between the overview, six operation panels and `StaffRecordsPanel`. The six legacy `*Window` class names are retained, but their `createPanel()` methods now return embedded `JPanel` instances, not independent windows. Pages are created lazily and normally retain form state. Contextual actions may replace an existing form after confirmation; prefill does not submit an operation. `SwingWorker` handles JDBC/SMTP work off the event dispatch thread; busy operation panels disable navigation, theme switching and closing while work is pending. Services retain business validation and transaction ownership. Staff IDs are supplied manually, not authenticated.
+
+`StaffUiTheme` centralizes FlatLaf styling, light/dark palettes, local theme preferences, adaptive layouts, status feedback and multiline input styling. `StaffFieldTools` provides searchable ID selectors and calendar inputs. `JdbcStaffReadRepository` supplies parameterized read-only searches (up to 100 matches) and dashboard counts: active loans, GOOD/IN_STOCK equipment, active loans with due date before today, and unpaid charges. `JdbcStaffRecordsRepository` supplies paged read-only projections for equipment, loans, students, charges and invoices; `StaffRecordsPanel` displays filters, sortable current-page columns, record details and CSV export of the current displayed page only. Global search identifies matching record categories and opens the selected category with the search term. Contextual actions open eligible operation forms with IDs filled, or filter loan history by student; all writes still require the normal service validation. Scrolling remains available when content cannot fit. Keyboard shortcuts: Ctrl+F search, Ctrl+0 dashboard, Ctrl+1 registration, Ctrl+2 returns, Ctrl+3 records.
 
 Invoice creation returns an existing invoice unchanged when the charge already has one. The invoice window confirms send/resend, uses `EmailInvoiceSender`, refreshes persisted details after successful dispatch, and requires a reload after a failed or uncertain dispatch. Changing the charge ID clears the selection. A failed refresh is distinct from a failed send. A failed resend preserves prior successful-send state; the last-attempt timestamp may change. Payment recording confirms the amount and receipt and clears those fields on success to reduce accidental repetition; it does not process money externally.
 
 Evidence: the uploaded source contains all seven UI classes and the runner lists 15 test classes. The user confirms all general UI workflows work and have been tested. Earlier conversation records successful simulated invoice dispatch, persisted timestamps, failed-resend behavior, automatic refresh and real SMTP sending after replacing rejected credentials. The archive does not contain test sources or execution logs; this documentation review did not independently compile or run the suite.
 
-## Next steps
+## Final regression evidence — 4 December 2026
 
-1. Review and commit the documentation refresh.
-2. Define authentication and permissions; staff IDs alone are not authentication.
-3. Decide remaining loss assessment, repair audit, receipt idempotency and uncertain-delivery reconciliation policies.
-4. Define history/location browsing and modernize the visual design when ready.
-5. Investigate recurring VS Code build-output/classpath failures; Maven clean compile is the current workaround.
+- Final multiline-input fix committed as `031bf8a` on `feature/ui-redesign` and pushed, as shown in the supplied terminal log.
+- Maven compiled 15 test source files, but Surefire reported zero tests. The custom `run-tests.ps1` was then executed; the user reported all tests passed. Individual runner output was not supplied for this final run.
+- The user explicitly reported PASS for all ten UI regression checks:
+
+| Check | Result |
+| --- | --- |
+| Register a loan | PASS (user-reported) |
+| Return equipment | PASS (user-reported) |
+| Report a loss | PASS (user-reported) |
+| Declare a repair | PASS (user-reported) |
+| Record a payment | PASS (user-reported) |
+| Create and send an invoice | PASS (user-reported) |
+| Search and browse records | PASS (user-reported) |
+| Contextual actions and automatic ID filling | PASS (user-reported) |
+| Global search and CSV export | PASS (user-reported) |
+| Light/dark mode and window resizing | PASS (user-reported) |
+
+The supplied Maven launch log also shows SwingWorker pool threads lingering after shutdown, despite BUILD SUCCESS. This is a known shutdown warning, not a failed regression check. The old packaged executable under target caused Maven clean failures; ordinary compile worked. Packaging should remain separate from compilation outputs. Neither issue is claimed resolved by this documentation update.
+
+## Next steps (existing agreed scope only)
+
+1. Review and commit the final documentation and diagrams.
+2. User manual.
+3. Resume the postponed Windows installer/distribution work and final submission.
+
+No additional application features are planned for this release. Authentication, administrative CRUD, activity history and advanced reporting are excluded. Unresolved business policies above are retained as limitations, not new implementation objectives.

@@ -25,7 +25,13 @@ Updated: 4 December 2026. This inventory distinguishes implemented responsibilit
 | service | LoanLossService | Apply loss rules to an active loan and its on-loan item. Save the loan and item changes and create a late fee when the report date is after the due date. |
 | service | JdbcLoanLossService | Validate inputs, resolve the processing staff member, acquire locks, and invoke LoanLossService. Commit before returning the updated loan; roll back on failure. |
 | service | JdbcInvoiceCreationService | Lock charge, return existing invoice or create and commit one new invoice |
-| ui | StaffDashboard and six workflow windows | Navigation, input validation, asynchronous service calls and result display |
+| ui | StaffDashboard and six workflow panel factories | Navigation, input validation, asynchronous service calls and result display |
+
+| ui | StaffUiTheme | Shared FlatLaf styles, theme preferences, adaptive layouts, form busy state and prefill helpers |
+| ui | StaffFieldTools | Reusable lookup dialogs and date inputs |
+| ui | StaffRecordsPanel | Read-only record browser, table filters, pagination, contextual action callback and CSV export |
+| repository | JdbcStaffReadRepository | Parameterized lookup projections and overview counts |
+| repository | JdbcStaffRecordsRepository | Parameterized paged record projections and student-specific loan history |
 
 ## Domain validation and persistence
 
@@ -69,9 +75,9 @@ Use BigDecimal for money, LocalDate for calendar dates, and LocalDateTime for se
 
 ## Staff interface
 
-The Java Swing entry point is `org.example.equipmentlending.ui.StaffDashboard`. It opens six workflow windows:
+The Java Swing entry point is `org.example.equipmentlending.ui.StaffDashboard`. It provides six embedded workflow panels:
 
-| Window | Inputs / action | Backend |
+| Panel factory class | Inputs / action | Backend |
 | --- | --- | --- |
 | StaffLoanRegistrationWindow | Loan, student, item and staff IDs; borrowing date | JdbcLoanRegistrationService.registerLoan |
 | StaffLoanReturnWindow | Loan ID, returner type and ID, processing staff ID, date, condition, description | JdbcLoanReturnService.returnLoan |
@@ -80,7 +86,9 @@ The Java Swing entry point is `org.example.equipmentlending.ui.StaffDashboard`. 
 | StaffPaymentWindow | Charge ID, amount, date, receipt reference, processing staff ID | JdbcPaymentService.recordPayment |
 | StaffInvoiceWindow | Charge ID; create/view and send/resend | JdbcInvoiceCreationService, JdbcInvoiceDispatcher, JdbcInvoiceRepository (refresh) |
 
-Each child window uses `open()`, a static frame reference and `isDisplayable()` to reuse an existing window; closing a child disposes it without closing the dashboard. Swing components are created on the event dispatch thread; `SwingWorker` runs database/email operations in the background and updates the UI on completion. Input controls are disabled during operations. The UI validates input format; services retain business validation and transaction ownership. Staff IDs are entered manually, not derived from an authenticated session. The interface is functional, not a finalized visual design.
+The entry point `org.example.equipmentlending.ui.StaffDashboard` creates one `JFrame` on the Swing event dispatch thread. A persistent sidebar and `CardLayout` switch between the overview, six operation panels and `StaffRecordsPanel`. The six legacy `*Window` class names are retained, but their `createPanel()` methods now return embedded `JPanel` instances, not independent windows. Pages are created lazily and normally retain form state. Contextual actions may replace an existing form after confirmation; prefill does not submit an operation. `SwingWorker` handles JDBC/SMTP work off the event dispatch thread; busy operation panels disable navigation, theme switching and closing while work is pending. Services retain business validation and transaction ownership. Staff IDs are supplied manually, not authenticated.
+
+`StaffUiTheme` centralizes FlatLaf styling, light/dark palettes, local theme preferences, adaptive layouts, status feedback and multiline input styling. `StaffFieldTools` provides searchable ID selectors and calendar inputs. `JdbcStaffReadRepository` supplies parameterized read-only searches (up to 100 matches) and dashboard counts: active loans, GOOD/IN_STOCK equipment, active loans with due date before today, and unpaid charges. `JdbcStaffRecordsRepository` supplies paged read-only projections for equipment, loans, students, charges and invoices; `StaffRecordsPanel` displays filters, sortable current-page columns, record details and CSV export of the current displayed page only. Global search identifies matching record categories and opens the selected category with the search term. Contextual actions open eligible operation forms with IDs filled, or filter loan history by student; all writes still require the normal service validation. Scrolling remains available when content cannot fit. Keyboard shortcuts: Ctrl+F search, Ctrl+0 dashboard, Ctrl+1 registration, Ctrl+2 returns, Ctrl+3 records.
 
 Invoice creation returns an existing invoice unchanged when the charge already has one. The invoice window confirms send/resend, uses `EmailInvoiceSender`, refreshes persisted details after successful dispatch, and requires a reload after a failed or uncertain dispatch. Changing the charge ID clears the selection. A failed refresh is distinct from a failed send. A failed resend preserves prior successful-send state; the last-attempt timestamp may change. Payment recording confirms the amount and receipt and clears those fields on success to reduce accidental repetition; it does not process money externally.
 

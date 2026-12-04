@@ -59,15 +59,19 @@ Updated: 4 December 2026. These are working project rules, not final client sign
 - Accept role-specific IDs, validate input format, show outcomes and prevent repeated submissions while a worker is active.
 - Staff explicitly create or view an invoice by charge ID; return the existing invoice without changing issue date or sending history.
 - Require confirmation before invoice dispatch and payment recording. Refresh invoice details after successful dispatch and distinguish uncertain delivery from ordinary failure.
-- Keep the UI responsive during JDBC and SMTP operations. Reuse an existing child window and allow closing it independently.
-- Staff identity is currently supplied as an ID; authentication and authorization are not implemented. Loan history and item-location consultation remain requirements, not dedicated implemented screens.
+- Keep the UI responsive during JDBC and SMTP operations. Use one main window with persistent sidebar navigation and embedded workflow panels; preserve form state during ordinary navigation and prevent navigation or closure during pending write operations.
+- Staff identity is currently supplied as an ID; authentication and authorization are not implemented. Loan history and item-location consultation are implemented in Browse Records. The current release is for trusted staff use; authentication, role management, equipment/student administration and advanced reporting are excluded from the agreed scope.
+
+- Provide searchable ID selectors, calendar inputs, live database counts, light/dark themes and adaptive layouts with scrolling only as needed.
+- Allow read-only browsing of equipment, loan history, students, charges and invoices, with search, status filters, pagination, current-page sorting and record details.
+- Provide global search across record categories, contextual form prefilling without automatic submission, student-specific history and current-page CSV export. Service validation remains authoritative.
 
 ## Open decisions
 
 - Whether a replacement charge should be created for lost equipment and, if so, how it should be priced.
 - Whether automatic invoice creation should ever be added; current creation is explicitly requested by staff.
 - How staff should reconcile an invoice when the email may have been delivered but its status could not be saved or committed.
-- Authentication, application permissions, history/location browsing screens and visual modernization.
+- Authentication and application permissions are outside the current release scope.
 - Persisted repair-declaration audit details (the service and state preconditions are implemented).
 - Whether a smaller money business maximum is needed; precision and storage-limit validation are implemented.
 - Whether any maximum number of charges per loan is required; the earlier maximum-three idea is not a validated invariant.

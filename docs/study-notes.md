@@ -25,3 +25,12 @@ Learning approach: discuss each design choice, let the learner propose a solutio
 - DRY: centralize invoice display in selection logic; refresh persisted state rather than reusing stale objects.
 - Idempotent invoice creation is distinct from email resend, which has an external side effect.
 - Disabling controls reduces duplicate submissions but does not replace database locking.
+
+## Final UI milestone
+
+- Composition and CardLayout: one frame hosts interchangeable panels, while page caching preserves state. Class names do not determine component ownership.
+- Centralized visual configuration reduces duplicated styling; explicit borders and theme updates avoid look-and-feel defaults overriding custom components.
+- Read-only projections separate search and display from transactional write services. Parameter binding keeps user-entered search terms separate from SQL structure.
+- Contextual navigation prefills an operation but does not authorize or execute it; business validation must still run at submission.
+- Pagination bounds query results; client-side sorting orders the displayed page, not the entire database. CSV export represents that page, not a full database backup.
+- Regression testing checks existing behavior after refactoring. A successful Maven build with zero executed tests is not a test pass; use the existing main-method runner.
