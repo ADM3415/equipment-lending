@@ -15,7 +15,6 @@ import org.example.equipmentlending.model.Loan;
 import org.example.equipmentlending.service.JdbcLoanLossService;
 
 public class StaffLoanLossWindow {
-    private static JFrame window;
 
     private static int readPositiveId(JTextField field, String label) {
         try {
@@ -34,160 +33,142 @@ public class StaffLoanLossWindow {
         }
     }
 
-    public static void open() {
-        SwingUtilities.invokeLater(() -> {
-            StaffUiTheme.install();
-            if (window != null && window.isDisplayable()) {
-                window.setExtendedState(JFrame.NORMAL);
-                window.toFront();
-                window.requestFocus();
+    public static JPanel createPanel() {
+        JPanel contentPanel = new JPanel(new BorderLayout(15, 15));
+        contentPanel.setBorder(
+                BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        JPanel inputPanel = new JPanel(new GridLayout(4, 2, 10, 10));
+
+        JTextField loanIdField = new JTextField();
+        JTextField staffIdField = new JTextField();
+        JTextField reportDateField =
+                new JTextField(LocalDate.now().toString());
+        JTextField descriptionField = new JTextField();
+
+        inputPanel.add(new JLabel("Loan ID:"));
+        inputPanel.add(loanIdField);
+        inputPanel.add(new JLabel("Processing Staff ID:"));
+        inputPanel.add(staffIdField);
+        inputPanel.add(new JLabel("Loss-report Date (YYYY-MM-DD):"));
+        inputPanel.add(reportDateField);
+        inputPanel.add(new JLabel("Description:"));
+        inputPanel.add(descriptionField);
+
+        contentPanel.add(inputPanel, BorderLayout.NORTH);
+
+        JTextArea resultArea = new JTextArea(
+                "Enter the loss-report information. A description is required.");
+        resultArea.setEditable(false);
+        resultArea.setLineWrap(true);
+        resultArea.setWrapStyleWord(true);
+        resultArea.setMargin(new Insets(10, 10, 10, 10));
+
+        contentPanel.add(new JScrollPane(resultArea), BorderLayout.CENTER);
+
+        JButton reportButton = new JButton("Report Loss");
+        JPanel buttonPanel = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        buttonPanel.add(reportButton);
+        contentPanel.add(buttonPanel, BorderLayout.SOUTH);
+
+        reportButton.addActionListener(event -> {
+            int loanId;
+            int staffId;
+            LocalDate reportDate;
+
+            try {
+                loanId = readPositiveId(loanIdField, "Loan ID");
+                staffId = readPositiveId(staffIdField, "Processing Staff ID");
+            } catch (IllegalArgumentException failure) {
+                resultArea.setText(failure.getMessage());
                 return;
             }
 
-            JFrame frame = new JFrame("Staff — Report Loss");
-            window = frame;
-            frame.setSize(650, 450);
-            frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            try {
+                reportDate = LocalDate.parse(reportDateField.getText().trim());
+            } catch (DateTimeParseException failure) {
+                resultArea.setText("Enter a valid date in YYYY-MM-DD format.");
+                reportDateField.requestFocusInWindow();
+                reportDateField.selectAll();
+                return;
+            }
 
-            JPanel contentPanel = new JPanel(new BorderLayout(15, 15));
-            contentPanel.setBorder(
-                    BorderFactory.createEmptyBorder(20, 20, 20, 20));
-            frame.setContentPane(contentPanel);
+            String description = descriptionField.getText().trim();
 
-            JPanel inputPanel = new JPanel(new GridLayout(4, 2, 10, 10));
+            if (description.isBlank()) {
+                resultArea.setText("Provide a description of the loss.");
+                descriptionField.requestFocusInWindow();
+                return;
+            }
 
-            JTextField loanIdField = new JTextField();
-            JTextField staffIdField = new JTextField();
-            JTextField reportDateField =
-                    new JTextField(LocalDate.now().toString());
-            JTextField descriptionField = new JTextField();
+            int choice = JOptionPane.showConfirmDialog(
+                    contentPanel,
+                    "Report the item on loan #" + loanId + " as lost?\n"
+                    + "This closes the loan. Applicable late fees may be recorded.",
+                    "Confirm Loss Report",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE);
 
-            inputPanel.add(new JLabel("Loan ID:"));
-            inputPanel.add(loanIdField);
-            inputPanel.add(new JLabel("Processing Staff ID:"));
-            inputPanel.add(staffIdField);
-            inputPanel.add(new JLabel("Loss-report Date (YYYY-MM-DD):"));
-            inputPanel.add(reportDateField);
-            inputPanel.add(new JLabel("Description:"));
-            inputPanel.add(descriptionField);
+            if (choice != JOptionPane.YES_OPTION) {
+                return;
+            }
 
-            frame.add(inputPanel, BorderLayout.NORTH);
+            JComponent[] controls = {
+                loanIdField, staffIdField, reportDateField,
+                descriptionField, reportButton
+            };
 
-            JTextArea resultArea = new JTextArea(
-                    "Enter the loss-report information. A description is required.");
-            resultArea.setEditable(false);
-            resultArea.setLineWrap(true);
-            resultArea.setWrapStyleWord(true);
-            resultArea.setMargin(new Insets(10, 10, 10, 10));
+            for (JComponent control : controls) {
+                control.setEnabled(false);
+            }
 
-            frame.add(new JScrollPane(resultArea), BorderLayout.CENTER);
+            resultArea.setText("Recording loss for loan #" + loanId + "...");
 
-            JButton reportButton = new JButton("Report Loss");
-            JPanel buttonPanel = new JPanel(
-                    new FlowLayout(FlowLayout.RIGHT, 0, 0));
-            buttonPanel.add(reportButton);
-            frame.add(buttonPanel, BorderLayout.SOUTH);
+            SwingWorker<Loan, Void> worker = new SwingWorker<>() {
+                @Override
+                protected Loan doInBackground() {
+                    JdbcLoanLossService service =
+                            new JdbcLoanLossService(new ConnectionFactory());
 
-            reportButton.addActionListener(event -> {
-                int loanId;
-                int staffId;
-                LocalDate reportDate;
-
-                try {
-                    loanId = readPositiveId(loanIdField, "Loan ID");
-                    staffId = readPositiveId(staffIdField, "Processing Staff ID");
-                } catch (IllegalArgumentException failure) {
-                    resultArea.setText(failure.getMessage());
-                    return;
+                    return service.reportLoss(
+                            loanId, staffId, reportDate, description);
                 }
 
-                try {
-                    reportDate = LocalDate.parse(reportDateField.getText().trim());
-                } catch (DateTimeParseException failure) {
-                    resultArea.setText("Enter a valid date in YYYY-MM-DD format.");
-                    reportDateField.requestFocusInWindow();
-                    reportDateField.selectAll();
-                    return;
-                }
+                @Override
+                protected void done() {
+                    try {
+                        Loan loan = get();
 
-                String description = descriptionField.getText().trim();
+                        resultArea.setText(
+                                "Loss recorded for loan #" + loan.getId()
+                                + "\nLoan status: " + loan.getStatus()
+                                + "\nItem ID: " + loan.getItem().getId()
+                                + "\nItem status: " + loan.getItem().getStatus()
+                                + "\nSubmitted report date: " + reportDate
+                                + "\nSubmitted description: " + description);
 
-                if (description.isBlank()) {
-                    resultArea.setText("Provide a description of the loss.");
-                    descriptionField.requestFocusInWindow();
-                    return;
-                }
-
-                int choice = JOptionPane.showConfirmDialog(
-                        frame,
-                        "Report the item on loan #" + loanId + " as lost?\n"
-                        + "This closes the loan. Applicable late fees may be recorded.",
-                        "Confirm Loss Report",
-                        JOptionPane.YES_NO_OPTION,
-                        JOptionPane.WARNING_MESSAGE);
-
-                if (choice != JOptionPane.YES_OPTION) {
-                    return;
-                }
-
-                JComponent[] controls = {
-                    loanIdField, staffIdField, reportDateField,
-                    descriptionField, reportButton
-                };
-
-                for (JComponent control : controls) {
-                    control.setEnabled(false);
-                }
-
-                resultArea.setText("Recording loss for loan #" + loanId + "...");
-
-                SwingWorker<Loan, Void> worker = new SwingWorker<>() {
-                    @Override
-                    protected Loan doInBackground() {
-                        JdbcLoanLossService service =
-                                new JdbcLoanLossService(new ConnectionFactory());
-
-                        return service.reportLoss(
-                                loanId, staffId, reportDate, description);
-                    }
-
-                    @Override
-                    protected void done() {
-                        try {
-                            Loan loan = get();
-
-                            resultArea.setText(
-                                    "Loss recorded for loan #" + loan.getId()
-                                    + "\nLoan status: " + loan.getStatus()
-                                    + "\nItem ID: " + loan.getItem().getId()
-                                    + "\nItem status: " + loan.getItem().getStatus()
-                                    + "\nSubmitted report date: " + reportDate
-                                    + "\nSubmitted description: " + description);
-
-                            resultArea.setCaretPosition(0);
-                        } catch (ExecutionException failure) {
-                            resultArea.setText("Could not report loss: "
-                                    + failure.getCause().getMessage());
-                        } catch (InterruptedException failure) {
-                            Thread.currentThread().interrupt();
-                            resultArea.setText(
-                                    "Could not confirm the result. Check loan #"
-                                    + loanId + " before trying again.");
-                        } finally {
-                            for (JComponent control : controls) {
-                                control.setEnabled(true);
-                            }
+                        resultArea.setCaretPosition(0);
+                    } catch (ExecutionException failure) {
+                        resultArea.setText("Could not report loss: "
+                                + failure.getCause().getMessage());
+                    } catch (InterruptedException failure) {
+                        Thread.currentThread().interrupt();
+                        resultArea.setText(
+                                "Could not confirm the result. Check loan #"
+                                + loanId + " before trying again.");
+                    } finally {
+                        for (JComponent control : controls) {
+                            control.setEnabled(true);
                         }
                     }
-                };
+                }
+            };
 
-                worker.execute();
-            });
-
-            StaffUiTheme.decorateWorkflow(frame, "EQUIPMENT", "Report a loss",
-                    "Identify the loan and provide a description of the loss.");
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
+            worker.execute();
         });
+
+        return StaffUiTheme.decorateWorkflow(contentPanel, reportButton, "EQUIPMENT", "Report a loss",
+                "Identify the loan and provide a description of the loss.");
     }
 }
