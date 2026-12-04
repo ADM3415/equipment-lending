@@ -2,6 +2,7 @@ package org.example.equipmentlending.ui;
 
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
@@ -43,10 +44,14 @@ public class StaffLoanReturnWindow {
         JTextField loanIdField = new JTextField();
         JComboBox<MemberType> returnerTypeBox = new JComboBox<>(MemberType.values());
         JTextField returnerIdField = new JTextField();
+        returnerTypeBox.addActionListener(e -> returnerIdField.setText(""));
         JTextField staffIdField = new JTextField();
         JTextField returnDateField = new JTextField(LocalDate.now().toString());
         JComboBox<ItemCondition> conditionBox = new JComboBox<>(ItemCondition.values());
-        JTextField descriptionField = new JTextField();
+        JTextArea descriptionField = new JTextArea(3, 20);
+        descriptionField.setLineWrap(true);
+        descriptionField.setWrapStyleWord(true);
+        descriptionField.setMargin(new Insets(7, 10, 7, 10));
 
         inputPanel.add(new JLabel("Loan ID:"));
         inputPanel.add(loanIdField);
@@ -93,14 +98,14 @@ public class StaffLoanReturnWindow {
                 returnerId = readPositiveId(returnerIdField, "Returner ID");
                 staffId = readPositiveId(staffIdField, "Processing Staff ID");
             } catch (IllegalArgumentException failure) {
-                resultArea.setText(failure.getMessage());
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, failure.getMessage());
                 return;
             }
 
             try {
                 returnDate = LocalDate.parse(returnDateField.getText().trim());
             } catch (DateTimeParseException failure) {
-                resultArea.setText("Enter a valid date in YYYY-MM-DD format.");
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Enter a valid date in YYYY-MM-DD format.");
                 return;
             }
 
@@ -108,14 +113,14 @@ public class StaffLoanReturnWindow {
             ItemCondition returnCondition = (ItemCondition) conditionBox.getSelectedItem();
 
             if (returnedByType == null || returnCondition == null) {
-                resultArea.setText("Select a returner type and return condition.");
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Select a returner type and return condition.");
                 return;
             }
 
             String description = descriptionField.getText().trim();
 
             if (returnCondition != ItemCondition.GOOD && description.isBlank()) {
-                resultArea.setText("Describe the damage before recording the return.");
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Describe the damage before recording the return.");
                 return;
             }
 
@@ -129,7 +134,7 @@ public class StaffLoanReturnWindow {
                 control.setEnabled(false);
             }
 
-            resultArea.setText("Recording return for loan #" + loanId + "...");
+            StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.BUSY, "Recording return for loan #" + loanId + "...");
 
             SwingWorker<Loan, Void> worker = new SwingWorker<>() {
                 @Override
@@ -151,7 +156,7 @@ public class StaffLoanReturnWindow {
                     try {
                         Loan loan = get();
 
-                        resultArea.setText(
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.SUCCESS, 
                                 "Return recorded for loan #" + loan.getId()
                                         + "\nStatus: " + loan.getStatus()
                                         + "\nReturn date: " + loan.getReturnDate()
@@ -163,11 +168,11 @@ public class StaffLoanReturnWindow {
 
                         resultArea.setCaretPosition(0);
                     } catch (ExecutionException failure) {
-                        resultArea.setText("Could not record return: "
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Could not record return: "
                                 + failure.getCause().getMessage());
                     } catch (InterruptedException failure) {
                         Thread.currentThread().interrupt();
-                        resultArea.setText(
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.WARNING, 
                                 "Could not confirm the result. Check loan #"
                                         + loanId + " before trying again.");
                     } finally {

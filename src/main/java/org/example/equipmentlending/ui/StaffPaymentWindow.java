@@ -86,7 +86,7 @@ public class StaffPaymentWindow {
                 chargeId = readPositiveId(chargeIdField, "Charge ID");
                 staffId = readPositiveId(staffIdField, "Processing Staff ID");
             } catch (IllegalArgumentException failure) {
-                resultArea.setText(failure.getMessage());
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, failure.getMessage());
                 return;
             }
 
@@ -94,7 +94,7 @@ public class StaffPaymentWindow {
 
             // Accept ordinary decimal notation, using a dot.
             if (!amountText.matches("[0-9]+(?:\\.[0-9]+)?")) {
-                resultArea.setText("Enter an amount such as 5.00, using a dot.");
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Enter an amount such as 5.00, using a dot.");
                 amountField.requestFocusInWindow();
                 amountField.selectAll();
                 return;
@@ -103,18 +103,18 @@ public class StaffPaymentWindow {
             amount = new BigDecimal(amountText);
 
             if (amount.signum() <= 0) {
-                resultArea.setText("Amount must be positive.");
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Amount must be positive.");
                 return;
             }
 
             // The Payment model also enforces monetary limits and precision.
             if (amount.stripTrailingZeros().scale() > 2) {
-                resultArea.setText("Amount cannot contain fractional centimes.");
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Amount cannot contain fractional centimes.");
                 return;
             }
 
             if (amount.compareTo(new BigDecimal("9999999999.99")) > 0) {
-                resultArea.setText("Amount cannot exceed 9,999,999,999.99 MAD.");
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Amount cannot exceed 9,999,999,999.99 MAD.");
                 return;
             }
 
@@ -122,7 +122,7 @@ public class StaffPaymentWindow {
                 paymentDate = LocalDate.parse(
                         paymentDateField.getText().trim());
             } catch (DateTimeParseException failure) {
-                resultArea.setText("Enter a valid date in YYYY-MM-DD format.");
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Enter a valid date in YYYY-MM-DD format.");
                 paymentDateField.requestFocusInWindow();
                 paymentDateField.selectAll();
                 return;
@@ -131,7 +131,7 @@ public class StaffPaymentWindow {
             String receiptReference = receiptField.getText().trim();
 
             if (receiptReference.isBlank()) {
-                resultArea.setText("Provide the receipt reference.");
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Provide the receipt reference.");
                 receiptField.requestFocusInWindow();
                 return;
             }
@@ -158,7 +158,7 @@ public class StaffPaymentWindow {
                 control.setEnabled(false);
             }
 
-            resultArea.setText("Recording payment...");
+            StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.BUSY, "Recording payment...");
 
             SwingWorker<Payment, Void> worker = new SwingWorker<>() {
                 @Override
@@ -176,7 +176,7 @@ public class StaffPaymentWindow {
                     try {
                         Payment payment = get();
 
-                        resultArea.setText(
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.SUCCESS, 
                                 "Payment #" + payment.getId() + " recorded."
                                 + "\nCharge ID: " + chargeId
                                 + "\nAmount: "
@@ -188,13 +188,13 @@ public class StaffPaymentWindow {
                         amountField.setText("");
                         receiptField.setText("");
                     } catch (ExecutionException failure) {
-                        resultArea.setText("Could not record payment: "
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Could not record payment: "
                                 + failure.getCause().getMessage()
                                 + "\nIf the outcome is unclear, check payment "
                                 + "history before submitting again.");
                     } catch (InterruptedException failure) {
                         Thread.currentThread().interrupt();
-                        resultArea.setText(
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.WARNING, 
                                 "Could not confirm the result. Check payment "
                                 + "history before submitting again.");
                     } finally {

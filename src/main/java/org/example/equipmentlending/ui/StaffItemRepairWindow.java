@@ -69,7 +69,7 @@ public class StaffItemRepairWindow {
                 itemId = readPositiveId(itemIdField, "Item ID");
                 staffId = readPositiveId(staffIdField, "Processing Staff ID");
             } catch (IllegalArgumentException failure) {
-                resultArea.setText(failure.getMessage());
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, failure.getMessage());
                 return;
             }
 
@@ -87,7 +87,7 @@ public class StaffItemRepairWindow {
             itemIdField.setEnabled(false);
             staffIdField.setEnabled(false);
             repairButton.setEnabled(false);
-            resultArea.setText("Recording repair for item #" + itemId + "...");
+            StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.BUSY, "Recording repair for item #" + itemId + "...");
 
             SwingWorker<Void, Void> worker = new SwingWorker<>() {
                 @Override
@@ -103,15 +103,15 @@ public class StaffItemRepairWindow {
                 protected void done() {
                     try {
                         get();
-                        resultArea.setText(
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.SUCCESS, 
                                 "Repair recorded for item #" + itemId
                                 + ".\nIts condition was changed to GOOD.");
                     } catch (ExecutionException failure) {
-                        resultArea.setText("Could not record repair: "
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Could not record repair: "
                                 + failure.getCause().getMessage());
                     } catch (InterruptedException failure) {
                         Thread.currentThread().interrupt();
-                        resultArea.setText(
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.WARNING, 
                                 "Could not confirm the result. Check item #"
                                 + itemId + " before trying again.");
                     } finally {

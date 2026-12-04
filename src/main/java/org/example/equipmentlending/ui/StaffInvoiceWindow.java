@@ -56,7 +56,7 @@ public class StaffInvoiceWindow {
         invoiceDetails.setEditable(false);
         invoiceDetails.setLineWrap(true);
         invoiceDetails.setWrapStyleWord(true);
-        invoiceDetails.setText("Enter a charge ID, then select Create or view invoice.");
+        StaffUiTheme.feedback(invoiceDetails, StaffUiTheme.Feedback.INFO, "Enter a charge ID, then select Create or view invoice.");
         JScrollPane scrollPane = new JScrollPane(invoiceDetails);
         contentPanel.add(scrollPane, BorderLayout.CENTER);
         class InvoiceSelection {
@@ -75,7 +75,7 @@ public class StaffInvoiceWindow {
                         loaded.isSent() ? "Resend invoice" : "Send invoice");
                 sendButton.setEnabled(true);
 
-                invoiceDetails.setText(loaded.toString()
+                StaffUiTheme.feedback(invoiceDetails, StaffUiTheme.Feedback.SUCCESS, loaded.toString()
                         + "\nMarked as sent: " + (loaded.isSent() ? "Yes" : "No")
                         + "\nLast send attempt: "
                         + (loaded.getLastSendAttemptAt() == null
@@ -91,7 +91,7 @@ public class StaffInvoiceWindow {
 
             void refreshAfterDispatch(int chargeId) {
                 clear();
-                invoiceDetails.setText("Refreshing invoice...");
+                StaffUiTheme.feedback(invoiceDetails, StaffUiTheme.Feedback.BUSY, "Refreshing invoice...");
 
                 SwingWorker<Invoice, Void> refreshWorker = new SwingWorker<>() {
                     @Override
@@ -113,9 +113,9 @@ public class StaffInvoiceWindow {
                             select(get());
                         } catch (InterruptedException failure) {
                             Thread.currentThread().interrupt();
-                            invoiceDetails.setText("Refresh interrupted. Reload manually.");
+                            StaffUiTheme.feedback(invoiceDetails, StaffUiTheme.Feedback.WARNING, "Refresh interrupted. Reload manually.");
                         } catch (ExecutionException failure) {
-                            invoiceDetails.setText(
+                            StaffUiTheme.feedback(invoiceDetails, StaffUiTheme.Feedback.WARNING, 
                                     "Dispatch succeeded, but refresh failed: "
                                             + failure.getCause().getMessage());
                         } finally {
@@ -134,7 +134,7 @@ public class StaffInvoiceWindow {
         chargeIdField.getDocument().addDocumentListener(new DocumentListener() {
             private void inputChanged() {
                 selection.clear();
-                invoiceDetails.setText("Enter a charge ID, then select Create or view invoice.");
+                StaffUiTheme.feedback(invoiceDetails, StaffUiTheme.Feedback.INFO, "Enter a charge ID, then select Create or view invoice.");
             }
 
             @Override
@@ -163,7 +163,7 @@ public class StaffInvoiceWindow {
                     throw new NumberFormatException();
                 }
             } catch (NumberFormatException invalidInput) {
-                invoiceDetails.setText("Enter a positive whole number for the charge ID.");
+                StaffUiTheme.feedback(invoiceDetails, StaffUiTheme.Feedback.ERROR, "Enter a positive whole number for the charge ID.");
                 chargeIdField.requestFocusInWindow();
                 chargeIdField.selectAll();
                 return;
@@ -171,7 +171,7 @@ public class StaffInvoiceWindow {
 
             createButton.setEnabled(false);
             chargeIdField.setEnabled(false);
-            invoiceDetails.setText("Loading invoice for charge " + chargeId + "...");
+            StaffUiTheme.feedback(invoiceDetails, StaffUiTheme.Feedback.BUSY, "Loading invoice for charge " + chargeId + "...");
 
             SwingWorker<Invoice, Void> worker = new SwingWorker<>() {
                 @Override
@@ -188,9 +188,9 @@ public class StaffInvoiceWindow {
                         selection.select(invoice);
                     } catch (InterruptedException failure) {
                         Thread.currentThread().interrupt();
-                        invoiceDetails.setText("Loading the invoice was interrupted.");
+                        StaffUiTheme.feedback(invoiceDetails, StaffUiTheme.Feedback.WARNING, "Loading the invoice was interrupted.");
                     } catch (ExecutionException failure) {
-                        invoiceDetails.setText("Could not load the invoice: "
+                        StaffUiTheme.feedback(invoiceDetails, StaffUiTheme.Feedback.ERROR, "Could not load the invoice: "
                                 + failure.getCause().getMessage());
                     } finally {
                         chargeIdField.setEnabled(true);
@@ -222,6 +222,8 @@ public class StaffInvoiceWindow {
             sendButton.setEnabled(false);
             createButton.setEnabled(false);
             chargeIdField.setEnabled(false);
+
+            StaffUiTheme.feedback(invoiceDetails, StaffUiTheme.Feedback.BUSY, "Sending invoice #" + invoiceId + "…");
 
             SwingWorker<Void, Void> sendWorker = new SwingWorker<>() {
                 @Override
@@ -258,7 +260,7 @@ public class StaffInvoiceWindow {
                     } finally {
                         if (!refreshStarted) {
                             selection.clear();
-                            invoiceDetails.setText(
+                            StaffUiTheme.feedback(invoiceDetails, StaffUiTheme.Feedback.WARNING, 
                                     "Reload the invoice to check its current status.");
                             createButton.setEnabled(true);
                             chargeIdField.setEnabled(true);

@@ -53,7 +53,7 @@ public class StaffLoanRegistrationWindow {
         resultArea.setEditable(false);
         resultArea.setLineWrap(true);
         resultArea.setWrapStyleWord(true);
-        resultArea.setText("Enter the loan information.");
+        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.INFO, "Enter the loan information.");
 
         contentPanel.add(
                 new JScrollPane(resultArea),
@@ -80,7 +80,7 @@ public class StaffLoanRegistrationWindow {
                 }
 
             } catch (NumberFormatException failure) {
-                resultArea.setText("All IDs must be positive whole numbers.");
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "All IDs must be positive whole numbers.");
                 return;
             }
 
@@ -88,7 +88,7 @@ public class StaffLoanRegistrationWindow {
                 borrowDate = LocalDate.parse(
                         borrowDateField.getText().trim());
             } catch (DateTimeParseException failure) {
-                resultArea.setText("Enter a valid date in YYYY-MM-DD format.");
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Enter a valid date in YYYY-MM-DD format.");
                 return;
             }
 
@@ -100,7 +100,7 @@ public class StaffLoanRegistrationWindow {
             for (JTextField field : fields) {
                 field.setEnabled(false);
             }
-            resultArea.setText("Registering loan #" + loanId + "...");
+            StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.BUSY, "Registering loan #" + loanId + "...");
 
             SwingWorker<Loan, Void> worker = new SwingWorker<>() {
                 @Override
@@ -114,7 +114,7 @@ public class StaffLoanRegistrationWindow {
                 protected void done() {
                     try {
                         Loan loan = get();
-                        resultArea.setText(
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.SUCCESS, 
                                 "Registered loan #" + loan.getId()
                                         + "\nStudent ID: " + loan.getStudent().getId()
                                         + "\nItem ID: " + loan.getItem().getId()
@@ -123,11 +123,11 @@ public class StaffLoanRegistrationWindow {
                                         + "\nDue date: " + loan.getDueDate()
                                         + "\nStatus: " + loan.getStatus());
                     } catch (ExecutionException failure) {
-                        resultArea.setText("Could not register loan: "
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Could not register loan: "
                                 + failure.getCause().getMessage());
                     } catch (InterruptedException failure) {
                         Thread.currentThread().interrupt();
-                        resultArea.setText("Could not confirm the result. Check loan #"
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.WARNING, "Could not confirm the result. Check loan #"
                                 + loanId + " before trying again.");
                     } finally {
                         for (JTextField field : fields) {

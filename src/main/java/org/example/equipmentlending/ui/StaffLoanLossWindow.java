@@ -44,7 +44,10 @@ public class StaffLoanLossWindow {
         JTextField staffIdField = new JTextField();
         JTextField reportDateField =
                 new JTextField(LocalDate.now().toString());
-        JTextField descriptionField = new JTextField();
+        JTextArea descriptionField = new JTextArea(3, 20);
+        descriptionField.setLineWrap(true);
+        descriptionField.setWrapStyleWord(true);
+        descriptionField.setMargin(new Insets(7, 10, 7, 10));
 
         inputPanel.add(new JLabel("Loan ID:"));
         inputPanel.add(loanIdField);
@@ -81,14 +84,14 @@ public class StaffLoanLossWindow {
                 loanId = readPositiveId(loanIdField, "Loan ID");
                 staffId = readPositiveId(staffIdField, "Processing Staff ID");
             } catch (IllegalArgumentException failure) {
-                resultArea.setText(failure.getMessage());
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, failure.getMessage());
                 return;
             }
 
             try {
                 reportDate = LocalDate.parse(reportDateField.getText().trim());
             } catch (DateTimeParseException failure) {
-                resultArea.setText("Enter a valid date in YYYY-MM-DD format.");
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Enter a valid date in YYYY-MM-DD format.");
                 reportDateField.requestFocusInWindow();
                 reportDateField.selectAll();
                 return;
@@ -97,7 +100,7 @@ public class StaffLoanLossWindow {
             String description = descriptionField.getText().trim();
 
             if (description.isBlank()) {
-                resultArea.setText("Provide a description of the loss.");
+                StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Provide a description of the loss.");
                 descriptionField.requestFocusInWindow();
                 return;
             }
@@ -123,7 +126,7 @@ public class StaffLoanLossWindow {
                 control.setEnabled(false);
             }
 
-            resultArea.setText("Recording loss for loan #" + loanId + "...");
+            StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.BUSY, "Recording loss for loan #" + loanId + "...");
 
             SwingWorker<Loan, Void> worker = new SwingWorker<>() {
                 @Override
@@ -140,7 +143,7 @@ public class StaffLoanLossWindow {
                     try {
                         Loan loan = get();
 
-                        resultArea.setText(
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.SUCCESS, 
                                 "Loss recorded for loan #" + loan.getId()
                                 + "\nLoan status: " + loan.getStatus()
                                 + "\nItem ID: " + loan.getItem().getId()
@@ -150,11 +153,11 @@ public class StaffLoanLossWindow {
 
                         resultArea.setCaretPosition(0);
                     } catch (ExecutionException failure) {
-                        resultArea.setText("Could not report loss: "
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.ERROR, "Could not report loss: "
                                 + failure.getCause().getMessage());
                     } catch (InterruptedException failure) {
                         Thread.currentThread().interrupt();
-                        resultArea.setText(
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.WARNING, 
                                 "Could not confirm the result. Check loan #"
                                 + loanId + " before trying again.");
                     } finally {
