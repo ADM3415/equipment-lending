@@ -12,6 +12,7 @@ import javax.swing.JTextArea;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.JOptionPane;
+import javax.swing.BorderFactory;
 
 import java.sql.Connection;
 
@@ -31,12 +32,25 @@ import org.example.equipmentlending.repository.JdbcInvoiceRepository;
 import org.example.equipmentlending.notification.EmailInvoiceSender;
 
 public class StaffInvoiceWindow {
-    public static void main(String[] args) throws Exception {
+    private static JFrame window;
+
+    public static void open() {
         SwingUtilities.invokeLater(() -> {
-            JFrame window = new JFrame("Staff — Invoices");
-            window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            if (window != null && window.isDisplayable()) {
+                window.setExtendedState(JFrame.NORMAL);
+                window.toFront();
+                window.requestFocus();
+                return;
+            }
+            window = new JFrame("Staff — Invoices");
+            JPanel contentPanel = new JPanel(new BorderLayout(15, 15));
+            contentPanel.setBorder(
+                    BorderFactory.createEmptyBorder(20, 20, 20, 20));
+            window.setContentPane(contentPanel);
+            window.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
             window.setSize(600, 400);
-            JPanel inputPanel = new JPanel();
+            JPanel inputPanel = new JPanel(
+                    new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 5));
             JLabel chargeIdLabel = new JLabel("Charge ID:");
             JTextField chargeIdField = new JTextField(12);
             chargeIdLabel.setLabelFor(chargeIdField);
@@ -45,10 +59,14 @@ public class StaffInvoiceWindow {
             JButton createButton = new JButton("Create or view invoice");
             JButton sendButton = new JButton("Send invoice");
             sendButton.setEnabled(false);
-            inputPanel.add(createButton);
-            inputPanel.add(sendButton);
+            JPanel buttonPanel = new JPanel(
+                    new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
+            buttonPanel.add(createButton);
+            buttonPanel.add(sendButton);
+            window.add(buttonPanel, BorderLayout.SOUTH);
             window.add(inputPanel, BorderLayout.NORTH);
             JTextArea invoiceDetails = new JTextArea();
+            invoiceDetails.setMargin(new java.awt.Insets(10, 10, 10, 10));
             invoiceDetails.setEditable(false);
             invoiceDetails.setLineWrap(true);
             invoiceDetails.setWrapStyleWord(true);
