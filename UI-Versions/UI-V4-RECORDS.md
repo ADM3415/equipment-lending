@@ -1,0 +1,6 @@
+# Staff UI V4 — records browser
+Apply over V3.1 (visual polish). Extract at project root. No new Maven dependencies or schema migrations. Four Java files: StaffDashboard and StaffUiTheme replaced; StaffRecordsPanel and JdbcStaffRecordsRepository added.
+
+Browse Records offers equipment, loan history, students, charges and invoices. Search is a literal case-insensitive substring, status filters are dataset-specific, pages contain up to 50 records in descending ID order, and double-click or View details opens a read-only summary. Refresh reloads the first page; navigation back reloads the current search from page one. No writes or credentials are added. Existing DB environment variables are required. Pagination is not a transaction snapshot; concurrent changes may shift records.
+
+Tests: compile changed classes with Java 21 against previous test classes (substitute FlatLaf); Swing smoke using simulated JDBC verifies read-only rows, theme switch, type/status selection, navigation. Real MySQL, Java 25 and FlatLaf still need local testing. Test each dataset, search for an existing ID, an unknown ID, filter by status, page through >50 matching records, switch theme, and verify six existing workflows. Browse exposes student names and financial data; restrict access to authorized staff before distribution.
