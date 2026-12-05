@@ -15,8 +15,8 @@ public class EmailInvoiceSender implements InvoiceSender {
     private final String username;
     private final String password;
     public EmailInvoiceSender() {
-        this.username = System.getenv("SMTP_USERNAME");
-        this.password = System.getenv("SMTP_PASSWORD");
+        this.username = org.example.equipmentlending.setup.SetupConfig.get("SMTP_USERNAME");
+        this.password = org.example.equipmentlending.setup.SetupConfig.get("SMTP_PASSWORD");
 
         if (username == null || username.isBlank()) {
             throw new IllegalStateException("SMTP_USERNAME is not configured.");

@@ -22,7 +22,8 @@ public class StaffDashboard {
         REPAIR("Declare Repair", "EQUIPMENT", "Mark equipment as repaired", 4, StaffItemRepairWindow::createPanel),
         PAYMENT("Record Payment", "FINANCE", "Record a received payment", 5, StaffPaymentWindow::createPanel),
         INVOICES("Manage Invoices", "FINANCE", "Create, view and send invoices", 6, StaffInvoiceWindow::createPanel),
-        RECORDS("Browse Records", "RECORDS", "Consult equipment and loan history", 8, null);
+        RECORDS("Browse Records", "RECORDS", "Consult equipment and loan history", 8, null),
+        MANAGE("Manage Records", "RECORDS", "Add and edit master records", 8, StaffManageRecordsPanel::new);
         final String title, category, description;
         final int icon;
         final Supplier<JPanel> factory;
@@ -42,10 +43,17 @@ public class StaffDashboard {
     private Page current = Page.HOME;
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> { StaffUiTheme.install(); new StaffDashboard().open(); });
+        SwingUtilities.invokeLater(() -> {
+            StaffUiTheme.install();
+            Runnable launch = () -> new StaffDashboard().open();
+            if (java.util.Arrays.asList(args).contains("--setup") || !org.example.equipmentlending.setup.SetupConfig.configured()) {
+                org.example.equipmentlending.setup.SetupWizard.open(launch);
+            } else launch.run();
+        });
     }
 
     private void open() {
+        org.example.equipmentlending.setup.AppBrand.apply(window);
         JPanel root = new JPanel(new BorderLayout());
         root.add(sidebar(), BorderLayout.WEST);
         root.add(workspace, BorderLayout.CENTER);
@@ -147,6 +155,7 @@ public class StaffDashboard {
         current=page; layout.show(workspace,page.name()); updateNavigation();
         if(page==Page.HOME) refreshCounts();
         if(panel instanceof StaffRecordsPanel records) records.onShown();
+        if(panel instanceof StaffManageRecordsPanel manage) manage.onShown();
         workspace.revalidate(); workspace.repaint();
         if (panel.getClientProperty("firstInput") instanceof Component input) {
             SwingUtilities.invokeLater(input::requestFocusInWindow);
@@ -219,7 +228,7 @@ public class StaffDashboard {
         }
         statistics.add(tiles,BorderLayout.CENTER);content.add(statistics,BorderLayout.NORTH);
         JPanel modules=new JPanel(new GridLayout(3,2,8,8)); modules.setOpaque(false);
-        for(Page page:Page.values()) if(page!=Page.HOME && page!=Page.RECORDS) {
+        for(Page page:Page.values()) if(page!=Page.HOME && page!=Page.RECORDS && page!=Page.MANAGE) {
             JButton card=StaffUiTheme.navigationCard(page.icon,page.category,page.title,page.description,()->showPage(page));modules.add(card);
         }
         content.add(modules,BorderLayout.CENTER);

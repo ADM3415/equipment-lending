@@ -10,9 +10,9 @@ public class ConnectionFactory {
     private final String password;
 
     public ConnectionFactory() {
-        this.url = System.getenv("DB_URL");
-        this.username = System.getenv("DB_USERNAME");
-        this.password = System.getenv("DB_PASSWORD");
+        this.url = org.example.equipmentlending.setup.SetupConfig.get("DB_URL");
+        this.username = org.example.equipmentlending.setup.SetupConfig.get("DB_USERNAME");
+        this.password = org.example.equipmentlending.setup.SetupConfig.get("DB_PASSWORD");
 
         if (url == null || url.isBlank()) {
             throw new IllegalStateException("DB_URL is not configured.");
