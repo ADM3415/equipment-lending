@@ -5,6 +5,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.sql.Statement;
+import java.util.Objects;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.ArrayList;
@@ -50,6 +52,46 @@ public class JdbcLoanRepository implements LoanRepository{
         this.staffRepository = new JdbcStaffRepository(connection);
         this.teacherRepository = new JdbcTeacherRepository(connection);
     }
+    @Override
+    public Loan insertNew(Student student, Item item, Staff staff, LocalDate borrowDate) {
+        Objects.requireNonNull(student, "Student is required.");
+        Objects.requireNonNull(item, "Item is required.");
+        Objects.requireNonNull(staff, "Staff is required.");
+        Objects.requireNonNull(borrowDate, "Borrow date is required.");
+        LocalDate dueDate = borrowDate.plusDays(Loan.BORROWING_PERIOD_DAYS);
+        String sql = """
+            INSERT INTO loans (student_id, item_id, registered_by_id, borrow_date, due_date, status)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """;
+        try {
+            if (connection.getAutoCommit()) {
+                throw new IllegalStateException("Loan insertion requires a caller-managed transaction.");
+            }
+            try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                statement.setInt(1, student.getId());
+                statement.setInt(2, item.getId());
+                statement.setInt(3, staff.getId());
+                statement.setObject(4, borrowDate);
+                statement.setObject(5, dueDate);
+                statement.setString(6, LoanStatus.ACTIVE.name());
+                if (statement.executeUpdate() != 1) {
+                    throw new SQLException("Expected one loan to be inserted.");
+                }
+                try (ResultSet keys = statement.getGeneratedKeys()) {
+                    if (!keys.next()) throw new SQLException("No loan ID was generated.");
+                    int id = keys.getInt(1);
+                    if (keys.wasNull() || id <= 0) throw new SQLException("Invalid generated loan ID.");
+                    return new Loan(id, student, item, staff, borrowDate);
+                }
+            }
+        } catch (SQLException exception) {
+            if (exception.getErrorCode() == 1364 && String.valueOf(exception.getMessage()).contains("'id'")) {
+                throw new IllegalStateException("Loan ID generation requires the database migration 003_auto_loan_ids.sql. Ask your database administrator.", exception);
+            }
+            throw new IllegalStateException("Could not insert loan with generated ID.", exception);
+        }
+    }
+
     @Override
     public void insert(Loan loan){
         if(loan == null){

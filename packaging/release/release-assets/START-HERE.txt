@@ -1,0 +1,38 @@
+EQUIPMENT LENDING | Version 0.3.3 | 5 December 2026
+Windows release
+
+NEW INSTALLATION
+1. Run EquipmentLending-0.3.3.exe. Complete the Windows installer.
+2. Launch Equipment Lending from Start or the desktop shortcut.
+3. Complete the first-launch database wizard. A local MySQL server may need
+   installation and administrator approval. Internet access may be needed.
+   Use the dedicated database account configured by the wizard, not root.
+4. Choose empty records, import CSVs, or fictional demonstration records.
+5. Manage Records lets you add/edit students, staff, teachers and equipment.
+   CSV templates are available in the application. The included demo archive
+   is optional; extract it and import each file under its matching category.
+   Do not import duplicate identifiers or demonstration records into live data.
+6. Configure optional email delivery with your own Gmail app password.
+   Fictional addresses cannot receive invoices.
+
+UPGRADING AN EXISTING DATABASE
+Read UPGRADE-DATABASE.txt BEFORE using the new version with an old database.
+Do not recreate or delete an existing database.
+
+REGISTERING LOANS
+Select student, equipment, registering staff and borrowing date. The database
+assigns the loan ID; the result displays it after successful registration.
+Use that ID for return or loss reporting. Charges, invoices and payments also
+receive generated IDs. Invoice/payment forms request an EXISTING charge ID.
+An on-time return does not normally generate a charge.
+
+DOCUMENTATION
+The illustrated PDF manual predates automatic loan IDs and record management.
+This guide supersedes those instructions and screenshots. The manual remains
+useful for the original workflows. See RELEASE-NOTES.txt for changes.
+
+SECURITY AND SCOPE
+The installer is unsigned; verify its origin and SHA-256 checksum before use.
+Java is bundled; no separate Java, Maven or development tools are required.
+MySQL is a separate dependency. This academic application has no login/role
+management; restrict access to the workstation and database accordingly.

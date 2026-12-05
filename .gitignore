@@ -1,17 +1,39 @@
-target/
+@'
+# Java and Maven
+/target/
 *.class
 *.log
+
+# IDE configuration
 .idea/
 *.iml
 .vscode/
+
+# Operating system files
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Credentials and environment
 .env
 .env.*
 !.env.example
-data/*
-!data/.gitkeep
 
-desktop.ini
+# Local application data
+/data/*
+!/data/.gitkeep
 
-desktop.ini
+# Generated distribution files
+/dist/
+*.exe
+*.msi
+
+# Database backups
+backup*.sql
+*_before_*.sql
+*.sql.bak
+
+# Downloaded patches and release kits
+equipment-lending-*.zip
+EquipmentLending-*.zip
+'@ | Set-Content .gitignore -Encoding UTF8

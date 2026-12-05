@@ -1,6 +1,6 @@
-# Progress ledger
+﻿# Progress ledger
 
-Snapshot: 4 December 2026 — final tested staff UI milestone.
+Snapshot: 4 December 2026 â€” final tested staff UI milestone.
 
 Evidence: implementation reviewed in conversation, supplied test output, and the user's latest confirmation that the full suite passes. The user reports the current 15-class custom runner passed; the Maven log separately shows 15 compiled test sources but zero executed Surefire tests. This documentation update is not a new execution of the suite or a fresh audit of every source file.
 
@@ -69,7 +69,7 @@ The successful-send/failed-commit test deliberately fails before the real commit
 
 The earlier 14 main-method classes are LoanRestoreTest, EmailTest, DatabaseConnectionTest, JdbcItemRepositoryTest, JdbcStudentRepositoryTest, JdbcStaffRepositoryTest, JdbcTeacherRepositoryTest, JdbcLoanRepositoryTest, JdbcChargeRepositoryTest, JdbcInvoiceRepositoryTest, JdbcInvoiceDispatcherTest, JdbcLoanRegistrationServiceTest, JdbcLoanReturnServiceTest, and JdbcPaymentServiceTest. The current runner adds JdbcInvoiceCreationServiceTest (15 total).
 
-Run `.\run-tests.ps1` after configuring DB_URL, DB_USERNAME, and DB_PASSWORD in the same PowerShell session. The list uses simple names; the runner adds the package. `mvn test` alone does not execute these main-method assertions. `exec:java` alone does not compile source edits.
+Run `.\scripts\run-tests.ps1` after configuring DB_URL, DB_USERNAME, and DB_PASSWORD in the same PowerShell session. The list uses simple names; the runner adds the package. `mvn test` alone does not execute these main-method assertions. `exec:java` alone does not compile source edits.
 
 Concurrency start gates coordinate tasks but do not guarantee simultaneous arrival at the row lock. These are targeted regression cases, not proof of every possible interleaving.
 
@@ -82,7 +82,7 @@ Concurrency start gates coordinate tasks but do not guarantee simultaneous arriv
 5. Cross-workflow lock ordering and payment-versus-borrowing consistency need consideration when extending workflows.
 6. Receipt uniqueness/idempotency and a smaller monetary business cap are not established requirements. The current maximum follows DECIMAL(12,2).
 
-## December 4 milestone — final UI
+## December 4 milestone â€” final UI
 
 ## Staff interface
 
@@ -105,10 +105,10 @@ Invoice creation returns an existing invoice unchanged when the charge already h
 
 Evidence: the uploaded source contains all seven UI classes and the runner lists 15 test classes. The user confirms all general UI workflows work and have been tested. Earlier conversation records successful simulated invoice dispatch, persisted timestamps, failed-resend behavior, automatic refresh and real SMTP sending after replacing rejected credentials. The archive does not contain test sources or execution logs; this documentation review did not independently compile or run the suite.
 
-## Final regression evidence — 4 December 2026
+## Final regression evidence â€” 4 December 2026
 
 - Final multiline-input fix committed as `031bf8a` on `feature/ui-redesign` and pushed, as shown in the supplied terminal log.
-- Maven compiled 15 test source files, but Surefire reported zero tests. The custom `run-tests.ps1` was then executed; the user reported all tests passed. Individual runner output was not supplied for this final run.
+- Maven compiled 15 test source files, but Surefire reported zero tests. The custom `scripts/run-tests.ps1` was then executed; the user reported all tests passed. Individual runner output was not supplied for this final run.
 - The user explicitly reported PASS for all ten UI regression checks:
 
 | Check | Result |
@@ -133,3 +133,4 @@ The supplied Maven launch log also shows SwingWorker pool threads lingering afte
 3. Resume the postponed Windows installer/distribution work and final submission.
 
 No additional application features are planned for this release. Authentication, administrative CRUD, activity history and advanced reporting are excluded. Unresolved business policies above are retained as limitations, not new implementation objectives.
+

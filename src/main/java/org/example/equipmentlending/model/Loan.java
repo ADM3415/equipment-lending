@@ -3,6 +3,7 @@ package org.example.equipmentlending.model;
 import java.time.LocalDate;
 
 public class Loan {
+    public static final int BORROWING_PERIOD_DAYS = 7;
     private final int id;
     private Student student;
     private Item item;
@@ -45,7 +46,7 @@ public class Loan {
         this.item = item;
         this.registeredBy = registeredBy;
         this.borrowDate = borrowDate;
-        this.dueDate = this.borrowDate.plusDays(7);
+        this.dueDate = this.borrowDate.plusDays(BORROWING_PERIOD_DAYS);
 
         this.returnProcessedBy = null;
         this.returnedBy = null;

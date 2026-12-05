@@ -1,3 +1,4 @@
+﻿$ProjectRoot = Split-Path -Parent $PSScriptRoot
 $ErrorActionPreference = "Stop"
 
 $maven = "C:\tools\apache-maven-3.9.16\bin\mvn.cmd"
@@ -20,7 +21,7 @@ $tests = @(
     "JdbcInvoiceCreationServiceTest"
 )
 
-Push-Location $PSScriptRoot
+Push-Location $ProjectRoot
 
 try {
     if (-not (Test-Path -LiteralPath $maven -PathType Leaf)) {

@@ -61,7 +61,7 @@ DROP TABLE IF EXISTS `loans`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `loans` (
-  `id` int NOT NULL,
+  `id` int NOT NULL AUTO_INCREMENT,
   `student_id` int NOT NULL,
   `item_id` int NOT NULL,
   `registered_by_id` int NOT NULL,
@@ -85,7 +85,6 @@ CREATE TABLE `loans` (
   CONSTRAINT `loans_ibfk_3` FOREIGN KEY (`registered_by_id`) REFERENCES `staff` (`id`),
   CONSTRAINT `loans_ibfk_4` FOREIGN KEY (`return_processed_by_id`) REFERENCES `staff` (`id`),
   CONSTRAINT `loans_ibfk_5` FOREIGN KEY (`returned_by_id`) REFERENCES `members` (`id`),
-  CONSTRAINT `loans_chk_1` CHECK ((`id` > 0)),
   CONSTRAINT `loans_chk_2` CHECK ((`due_date` >= `borrow_date`)),
   CONSTRAINT `loans_chk_3` CHECK (((`return_date` is null) or (`return_date` >= `borrow_date`))),
   CONSTRAINT `loans_chk_4` CHECK (((`loss_reported_date` is null) or (`loss_reported_date` >= `borrow_date`)))

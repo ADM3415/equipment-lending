@@ -1,0 +1,26 @@
+EQUIPMENT LENDING | Existing database upgrade to 0.3.3
+
+Fresh databases created by the 0.3.3 wizard need no migration. The installer
+DOES NOT automatically migrate existing databases. A MySQL administrator
+must perform the following once for each old database.
+
+1. Close all application instances and stop other database writers.
+2. Create a fresh backup with mysqldump or your normal backup procedure;
+   verify it completed successfully. Keep it outside the distribution.
+3. Connect to the intended database using MySQL Workbench or mysql CLI.
+4. Run ONLY the pre-check queries in 003_auto_loan_ids.sql first. Confirm
+   SELECT DATABASE() matches your intended database, nonpositive_ids = 0,
+   and loans.id is signed INT NOT NULL PRIMARY KEY with loans_chk_1.
+   If loans.id already has AUTO_INCREMENT, skip the migration.
+   If the original definition differs, stop and consult an administrator.
+5. Record the existing loan count and IDs before applying the ALTER.
+6. Run the remaining SQL statements in the same session. If ALTER fails,
+   restore the saved foreign_key_checks value or close the connection.
+   Do not continue until the failure is understood.
+7. Verify auto_increment, no orphan charges, unchanged loan count/IDs,
+   and foreign_key_checks restored to its original value (normally 1).
+8. Launch 0.3.3 and verify loan registration using appropriate test records.
+
+Never run the original schema.sql on an existing database: it contains DROP
+TABLE statements. The migration does not intentionally delete or renumber
+records. MySQL DDL is not reversible by a normal transaction. Retain backups.

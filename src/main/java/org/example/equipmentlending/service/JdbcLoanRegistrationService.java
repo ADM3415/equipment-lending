@@ -24,10 +24,16 @@ public class JdbcLoanRegistrationService {
         }
         this.connectionFactory = connectionFactory;
     }
-    public Loan registerLoan(int loanId, int studentId, int itemId, int registeredById, LocalDate borrowDate){
-        if(loanId <= 0){
-            throw new IllegalArgumentException("Loan id must be positive.");
-        }
+    public Loan registerLoan(int loanId, int studentId, int itemId, int registeredById, LocalDate borrowDate) {
+        if (loanId <= 0) throw new IllegalArgumentException("Loan id must be positive.");
+        return register(Integer.valueOf(loanId), studentId, itemId, registeredById, borrowDate);
+    }
+
+    public Loan registerLoan(int studentId, int itemId, int registeredById, LocalDate borrowDate) {
+        return register(null, studentId, itemId, registeredById, borrowDate);
+    }
+
+    private Loan register(Integer loanId, int studentId, int itemId, int registeredById, LocalDate borrowDate){
         if(studentId <= 0){
             throw new IllegalArgumentException("Student id must be positive.");
         }
@@ -65,7 +71,9 @@ public class JdbcLoanRegistrationService {
                         "Item not found: " + itemId
                     ));
                 LoanRegistrationService loanRegistrationService = new LoanRegistrationService(loanRepository, chargeRepository, itemRepository);
-                Loan loan = loanRegistrationService.registerLoan(loanId, student, item, registeredBy, borrowDate);
+                Loan loan = loanId == null
+                    ? loanRegistrationService.registerLoan(student, item, registeredBy, borrowDate)
+                    : loanRegistrationService.registerLoan(loanId, student, item, registeredBy, borrowDate);
                 connection.commit();
                 return loan;
             }
@@ -78,7 +86,7 @@ public class JdbcLoanRegistrationService {
                 throw failure;
             }
         } catch (SQLException exception) {
-            throw new IllegalStateException("Could not register loan " + loanId,exception);
+            throw new IllegalStateException("Could not register loan" + (loanId == null ? "" : " " + loanId),exception);
         }
     }
     

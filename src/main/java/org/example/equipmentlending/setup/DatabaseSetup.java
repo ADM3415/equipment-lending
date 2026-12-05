@@ -26,6 +26,11 @@ final class DatabaseSetup {
     static void verify(String url,String user,String password) throws Exception {
         Map<String,String> defs=definitions();
         try(Connection c=DriverManager.getConnection(url,user,password); Statement s=c.createStatement()) {
+            try (ResultSet column = s.executeQuery("SHOW COLUMNS FROM `loans` LIKE 'id'")) {
+                if (!column.next() || !column.getString("Extra").toLowerCase(Locale.ROOT).contains("auto_increment")) {
+                    throw new SQLException("This database needs the 003_auto_loan_ids.sql migration before use.", "EL001");
+                }
+            }
             for(String table:TABLES) {
                 Matcher m=Pattern.compile("(?m)^\\s+`([a-z_]+)`\\s+").matcher(defs.get(table));
                 List<String> cols=new ArrayList<>(); while(m.find()) cols.add("`"+m.group(1)+"`");

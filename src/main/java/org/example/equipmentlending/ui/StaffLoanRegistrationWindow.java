@@ -21,18 +21,14 @@ public class StaffLoanRegistrationWindow {
                 BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         JPanel inputPanel = new JPanel(
-                new GridLayout(5, 2, 10, 10));
+                new GridLayout(4, 2, 10, 10));
 
-        JTextField loanIdField = new JTextField();
         JTextField studentIdField = new JTextField();
         JTextField itemIdField = new JTextField();
         JTextField staffIdField = new JTextField();
 
         JTextField borrowDateField = new JTextField(
                 LocalDate.now().toString());
-
-        inputPanel.add(new JLabel("Loan ID:"));
-        inputPanel.add(loanIdField);
 
         inputPanel.add(new JLabel("Student ID:"));
         inputPanel.add(studentIdField);
@@ -53,7 +49,7 @@ public class StaffLoanRegistrationWindow {
         resultArea.setEditable(false);
         resultArea.setLineWrap(true);
         resultArea.setWrapStyleWord(true);
-        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.INFO, "Enter the loan information.");
+        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.INFO, "Enter the loan information. The loan ID will be assigned automatically.");
 
         contentPanel.add(
                 new JScrollPane(resultArea),
@@ -62,20 +58,17 @@ public class StaffLoanRegistrationWindow {
         JButton registerButton = new JButton("Register Loan");
 
         registerButton.addActionListener(event -> {
-            int loanId;
             int studentId;
             int itemId;
             int staffId;
             LocalDate borrowDate;
 
             try {
-                loanId = Integer.parseInt(loanIdField.getText().trim());
                 studentId = Integer.parseInt(studentIdField.getText().trim());
                 itemId = Integer.parseInt(itemIdField.getText().trim());
                 staffId = Integer.parseInt(staffIdField.getText().trim());
 
-                if (loanId <= 0 || studentId <= 0
-                        || itemId <= 0 || staffId <= 0) {
+                if (studentId <= 0 || itemId <= 0 || staffId <= 0) {
                     throw new NumberFormatException();
                 }
 
@@ -93,21 +86,21 @@ public class StaffLoanRegistrationWindow {
             }
 
             JTextField[] fields = {
-                    loanIdField, studentIdField, itemIdField, staffIdField, borrowDateField
+                    studentIdField, itemIdField, staffIdField, borrowDateField
             };
 
             registerButton.setEnabled(false);
             for (JTextField field : fields) {
                 field.setEnabled(false);
             }
-            StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.BUSY, "Registering loan #" + loanId + "...");
+            StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.BUSY, "Registering loan and generating its ID...");
 
             SwingWorker<Loan, Void> worker = new SwingWorker<>() {
                 @Override
                 protected Loan doInBackground() {
                     JdbcLoanRegistrationService service = new JdbcLoanRegistrationService(new ConnectionFactory());
 
-                    return service.registerLoan(loanId, studentId, itemId, staffId, borrowDate);
+                    return service.registerLoan(studentId, itemId, staffId, borrowDate);
                 }
 
                 @Override
@@ -127,8 +120,7 @@ public class StaffLoanRegistrationWindow {
                                 + failure.getCause().getMessage());
                     } catch (InterruptedException failure) {
                         Thread.currentThread().interrupt();
-                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.WARNING, "Could not confirm the result. Check loan #"
-                                + loanId + " before trying again.");
+                        StaffUiTheme.feedback(resultArea, StaffUiTheme.Feedback.WARNING, "Could not confirm the result. Check Browse Records for this student and item before trying again.");
                     } finally {
                         for (JTextField field : fields) {
                             field.setEnabled(true);
@@ -147,6 +139,6 @@ public class StaffLoanRegistrationWindow {
         contentPanel.add(buttonPanel, BorderLayout.SOUTH);
 
         return StaffUiTheme.decorateWorkflow(contentPanel, registerButton, "LOANS", "Register a loan",
-                "Enter the member, item, staff and borrowing date.");
+                "Enter the student, item, staff and borrowing date. The loan ID is generated automatically.");
     }
 }

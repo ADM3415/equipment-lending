@@ -1,98 +1,119 @@
 # Equipment Lending
 
-A software engineering learning project for student equipment lending. It covers loan registration, returns, loss reports, repairs, charges, payments, and invoices.
+**Version 0.3.3 · Windows desktop application · 5 December 2026**
 
-Status updated: 4 December 2026. Core JDBC persistence, loan registration, returns, loss reporting, repair declaration, payment recording, and invoice dispatch are implemented. Invoice creation and the six-workflow Swing staff interface are implemented. The user reports all six UI workflows tested successfully. The final single-window UI, records browser, productivity upgrades and visual polish are implemented. The user reports all backend tests and all ten UI regression checks passed. Authentication and administrative extensions are outside the current release scope.
+An academic software engineering project for managing student equipment lending, from registration and inventory tracking to returns, late fees, payments and invoices. The application uses Java Swing, FlatLaf, JDBC and MySQL.
 
-## Implemented and tested
+## Installation and quick start
 
-- Student, staff, teacher, item, loan, charge, payment, and invoice models and persistence.
-- Loan registration with eligibility checks, a two-active-loan limit, item availability checks, transaction rollback, and concurrency tests.
-- Loan returns by the borrowing student, staff, or teachers; processing staff are recorded separately.
-- Late fees of 5.00 MAD per calendar day after the due date; no fee on the due date.
-- Atomic return persistence, rejected repeat returns, and coordinated concurrent-return tests.
-- Generated charge/payment IDs, partial and full payment restoration, and checks against duplicate, stale, foreign, or altered payment records.
-- Invoice persistence and dispatch, including failed attempts, retries, and concurrent-dispatch tests.
-- Schema recreation in a separate test database.
-- Damage-condition and missing-description tests; damaged equipment cannot be lent again.
-- Staff repair declaration with state checks, history preservation, rollback, and concurrent-repair tests.
-- Transactional payment recording: partial/full payment, overpayment and paid-charge rejection, missing staff, rollback, and concurrent requests.
-- Payment/charge amounts up to 9,999,999,999.99 MAD, with no fractional centimes or silent rounding.
-- InvoiceDeliveryUncertainException for successful sending followed by save/commit failure.
-- Staff can report an active loan as lost. The loan becomes `CLOSED_LOST` and the item becomes `LOST`. Reporting on the due date creates no charge; reporting three days late creates one unpaid 15.00 MAD late fee.
-- Loss-reporting tests cover repeat reports, dates before borrowing, missing processing staff, and rollback after an item-save failure. In a coordinated return-versus-loss test, only one operation succeeded; the stored loan, item, and fee matched the winning operation.
+1. Obtain `EquipmentLending-0.3.3.exe` or the complete release ZIP from the [GitHub Releases page](https://github.com/ADM3415/equipment-lending/releases).
+2. Run the installer and launch Equipment Lending from the Start menu or desktop shortcut if created. Java is bundled; separate Java or Maven installation is not necessary for ordinary users.
+3. Complete the first-launch wizard. MySQL is a separate dependency; installation may require internet access, administrator approval and server configuration. Use a dedicated database account rather than root for routine application use.
+4. Choose an empty database, CSV import/manual entry, or fictional demo records. Manage Records lets you add and edit students, staff, teachers and equipment. Use the supplied [CSV templates](docs/csv-templates/) or the demo archive in the complete release.
+5. Register a loan by selecting the student, equipment, processing staff and borrowing date. The system generates the loan ID and displays it after success.
+6. Optional: configure Gmail invoice delivery with your own account and app password. Demo email addresses are fictional.
 
-## Current scope and next work
+The unsigned installer may trigger Windows security warnings; verify its origin and release checksum. See [START-HERE](packaging/release/release-assets/START-HERE.txt) for the current user instructions. The [illustrated manual](docs/user-guide/Equipment_Lending_User_Manual.pdf) predates record management and automatic loan IDs; the quick-start guide supersedes the affected screenshots and instructions.
 
-Damage handling records condition and description and makes the item unavailable for lending. It does not create a damage assessment or damage charge. Late fees still apply. Item availability requires both GOOD condition and IN_STOCK status. Loan.markAsReturned already rejects missing or blank descriptions for non-GOOD conditions; dedicated integration tests now pass.
+### Upgrading from an older installation
 
-Physical repairs are outside the project. JdbcItemRepairService lets staff declare an IN_STOCK, non-GOOD item fixed without rewriting historical loan records. It validates staff existence but does not persist a repair audit event. For a lost item, late fees are calculated through the loss-report date at 5.00 MAD per overdue calendar day. The system does not automatically create a replacement charge; replacement pricing remains undecided.
+Back up the database before upgrading. Existing databases need the administrator-led [automatic loan ID migration](database/migrations/003_auto_loan_ids.sql); it is not applied automatically by the installer. Follow the [upgrade instructions](packaging/release/release-assets/UPGRADE-DATABASE.txt) and verify the target schema before executing SQL. **Never run the full schema recreation script against a populated database.** Fresh installations use the updated schema.
 
-Invoice creation is explicit and idempotent by charge: repeat requests return the existing invoice. See [progress](docs/progress.md) for remaining work.
+## Features
 
-## Staff interface
+| Area | Functionality |
+| --- | --- |
+| Dashboard | Overview counts, global search, light/dark themes |
+| Register loan | Eligibility and availability checks, two-active-loan limit, automatic loan IDs |
+| Return equipment | Student, teacher or staff returner; condition and description; late fees |
+| Report loss | Close active loan as lost; update inventory; calculate overdue fees |
+| Declare repair | Restore eligible damaged equipment to availability; retain loan history |
+| Record payment | Partial/full payments, generated payment IDs, overpayment prevention |
+| Invoices | Idempotent creation by charge, generated invoice IDs, send/resend and persisted attempt state |
+| Browse records | Search, filters, pagination, sorting, contextual actions and current-page CSV export |
+| Manage records | Add/edit students, staff, teachers and equipment; student activation/deactivation; transactional insert-only CSV imports |
+| Setup | Guided database configuration, optional demo records and Windows installation |
 
-The Java Swing entry point is `org.example.equipmentlending.ui.StaffDashboard`. It provides six embedded workflow panels:
+### Business rules
 
-| Panel factory class | Inputs / action | Backend |
-| --- | --- | --- |
-| StaffLoanRegistrationWindow | Loan, student, item and staff IDs; borrowing date | JdbcLoanRegistrationService.registerLoan |
-| StaffLoanReturnWindow | Loan ID, returner type and ID, processing staff ID, date, condition, description | JdbcLoanReturnService.returnLoan |
-| StaffLoanLossWindow | Loan ID, processing staff ID, report date, description | JdbcLoanLossService.reportLoss |
-| StaffItemRepairWindow | Item ID and processing staff ID | JdbcItemRepairService.markAsRepaired |
-| StaffPaymentWindow | Charge ID, amount, date, receipt reference, processing staff ID | JdbcPaymentService.recordPayment |
-| StaffInvoiceWindow | Charge ID; create/view and send/resend | JdbcInvoiceCreationService, JdbcInvoiceDispatcher, JdbcInvoiceRepository (refresh) |
+- Late fees are 5.00 MAD per overdue calendar day. No late fee is due on the due date.
+- Only equipment in GOOD condition and IN_STOCK status is eligible for lending.
+- Non-GOOD returns require a description; damaged items remain unavailable until an eligible repair is declared.
+- Return, loss, loan registration and payment operations use transactional persistence and concurrency checks.
+- Loan, charge, invoice and payment IDs are generated by the database. Member and inventory identifiers remain manually assigned. Return/loss forms use an existing loan ID; invoice/payment forms use an existing charge ID.
+- No automatic damage or replacement charge is generated. Payments record receipts; they do not transfer money externally.
 
-The entry point `org.example.equipmentlending.ui.StaffDashboard` creates one `JFrame` on the Swing event dispatch thread. A persistent sidebar and `CardLayout` switch between the overview, six operation panels and `StaffRecordsPanel`. The six legacy `*Window` class names are retained, but their `createPanel()` methods now return embedded `JPanel` instances, not independent windows. Pages are created lazily and normally retain form state. Contextual actions may replace an existing form after confirmation; prefill does not submit an operation. `SwingWorker` handles JDBC/SMTP work off the event dispatch thread; busy operation panels disable navigation, theme switching and closing while work is pending. Services retain business validation and transaction ownership. Staff IDs are supplied manually, not authenticated.
+## Architecture
 
-`StaffUiTheme` centralizes FlatLaf styling, light/dark palettes, local theme preferences, adaptive layouts, status feedback and multiline input styling. `StaffFieldTools` provides searchable ID selectors and calendar inputs. `JdbcStaffReadRepository` supplies parameterized read-only searches (up to 100 matches) and dashboard counts: active loans, GOOD/IN_STOCK equipment, active loans with due date before today, and unpaid charges. `JdbcStaffRecordsRepository` supplies paged read-only projections for equipment, loans, students, charges and invoices; `StaffRecordsPanel` displays filters, sortable current-page columns, record details and CSV export of the current displayed page only. Global search identifies matching record categories and opens the selected category with the search term. Contextual actions open eligible operation forms with IDs filled, or filter loan history by student; all writes still require the normal service validation. Scrolling remains available when content cannot fit. Keyboard shortcuts: Ctrl+F search, Ctrl+0 dashboard, Ctrl+1 registration, Ctrl+2 returns, Ctrl+3 records.
+The Swing entry point is `org.example.equipmentlending.ui.StaffDashboard`. A single JFrame and CardLayout host the dashboard, operation panels and record-management pages. SwingWorker executes database and email work off the event dispatch thread. The model layer expresses domain rules; service classes own business operations and transactions; JDBC repositories persist and retrieve records. MySQL constraints and row locking support integrity.
 
-Invoice creation returns an existing invoice unchanged when the charge already has one. The invoice window confirms send/resend, uses `EmailInvoiceSender`, refreshes persisted details after successful dispatch, and requires a reload after a failed or uncertain dispatch. Changing the charge ID clears the selection. A failed refresh is distinct from a failed send. A failed resend preserves prior successful-send state; the last-attempt timestamp may change. Payment recording confirms the amount and receipt and clears those fields on success to reduce accidental repetition; it does not process money externally.
+See [class design](docs/class-design.md), [requirements](docs/requirements.md), [UML diagrams](docs/diagrams/Loan.drawio) and [technical implementation notes](docs/archive/README-technical-history.md). The latter and the archived UI versions describe earlier implementation stages, not current instructions.
 
-## Project layout
+## Repository layout
 
-- `docs/requirements.md`: current business rules and open decisions.
-- `docs/class-design.md`: implemented responsibilities and planned services.
-- `docs/progress.md`: verified milestones, pending tests, and next steps.
-- `docs/study-notes.md`: software engineering learning notes.
-- `docs/diagrams/Loan.drawio`: use cases, class relationships, JDBC transaction boundaries, and the loan lifecycle for returns and loss reports. Updated 4 December 2026 with the final single-window staff UI architecture page.
-- `database/schema.sql`: exported MySQL schema.
-- `src/main/java/org/example/equipmentlending/`: Java application code.
-- `src/main/resources/`: application resources.
-- `src/test/java/org/example/equipmentlending/`: executable test classes.
-- `run-tests.ps1`: compiles and runs the test classes, stopping on failure.
+```text
+equipment-lending/
+  .github/
+  database/                  Schema and migrations
+  docs/                      Requirements, design, UML, guides, CSV templates
+  packaging/                 Icon and release packaging assets
+    release/
+  scripts/                   Build, test and schema synchronization scripts
+  src/main/java/             Application source
+  src/main/resources/        Bundled application resources
+  src/test/java/             Executable integration and domain tests
+  pom.xml                    Maven configuration
+  README.md
+  CHANGELOG.md
+```
 
-## Development and tests
+Generated `target/` and `dist/` outputs, local data, downloaded patch archives, credentials and database backups are excluded from Git.
 
-Use JDK 25, Maven, and MySQL. The existing local setup uses MySQL 8.4. Adjust the Maven path in `run-tests.ps1` for your machine. Prepare a separate test database from `database/schema.sql` and give the application account the needed SELECT, INSERT, UPDATE, and DELETE privileges.
+## Development and testing
 
-Configure these variables in the same PowerShell session used to run tests:
+Requirements: JDK 25, Maven and MySQL 8.4 (the tested local configuration). Adjust any machine-specific Maven path in the scripts. Use a separate test database initialized from `database/schema.sql`, and provision an account with the necessary test-table privileges. Never run integration tests against live data.
+
+In PowerShell from the repository root:
 
 ```powershell
 $env:DB_URL = "jdbc:mysql://localhost:3306/equipment_lending_schema_test?sslMode=REQUIRED"
 $env:DB_USERNAME = "equipment_app"
-$dbCredential = Get-Credential -UserName $env:DB_USERNAME -Message "Enter the equipment_app MySQL password"
-$env:DB_PASSWORD = $dbCredential.GetNetworkCredential().Password
-Remove-Variable dbCredential
+$securePassword = Read-Host "Enter the test database password" -AsSecureString
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new("", $securePassword).Password
+powershell -ExecutionPolicy Bypass -File .\scripts\run-tests.ps1
 ```
 
-Run from the project root:
+The runner executes 15 main-method regression test classes. `mvn test` alone does not run these assertions. Run the additional generated-ID integration test separately against the migrated test schema:
 
 ```powershell
-.\run-tests.ps1
+mvn test-compile
+mvn org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=org.example.equipmentlending.GeneratedLoanIdTest" "-Dexec.classpathScope=test" "-Dcom.mysql.cj.disableAbandonedConnectionCleanup=true"
 ```
 
-These tests use `main` methods; `mvn test` alone does not run their assertions. The runner's test list uses simple class names, such as `JdbcLoanReturnServiceTest`, because it adds the package prefix itself. JDBC tests create temporary records and roll them back or clean them up; use the separate test database.
-
-The runner disables Connector/J's abandoned-connection cleanup thread for these explicitly managed test connections. Recurring missing-class/build-output failures have recovered after clean rebuilding; the root cause remains unconfirmed. An exec:java-only invocation does not compile changed source. A separate duplicate-package-name runner error was corrected. Tests must finish successfully before a full-suite pass is claimed.
-
-
-## Launch the staff dashboard
-
-With database environment variables configured in the same PowerShell session, run from the project root (adjust Maven path if necessary):
+To launch the dashboard with Maven available on PATH:
 
 ```powershell
-& "C:\tools\apache-maven-3.9.16\bin\mvn.cmd" compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=org.example.equipmentlending.ui.StaffDashboard" "-Dcom.mysql.cj.disableAbandonedConnectionCleanup=true"
+mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=org.example.equipmentlending.ui.StaffDashboard" "-Dcom.mysql.cj.disableAbandonedConnectionCleanup=true"
 ```
 
-For real email dispatch, configure `SMTP_USERNAME` and `SMTP_PASSWORD` in that session using a Gmail account and its app password. Never commit credentials. Use a test database and a recipient you control for testing. The sender reads the student's university email and sends the invoice text; SMTP acceptance is not proof of inbox delivery.
+The application can use its saved setup configuration. Environment variables can override it. For SMTP, use `SMTP_USERNAME` and `SMTP_PASSWORD` only when necessary, and never commit secrets. Clear temporary test credentials when done.
+
+## Build and package on Windows
+
+Use a compatible JDK with jpackage, Maven and the configured WiX tooling. The local release was built using JDK 25 and WiX 5.0.2. Close running application instances first.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\Build-WindowsInstaller.ps1 -Stage AppImage -Version 0.3.3
+powershell -ExecutionPolicy Bypass -File .\scripts\Build-WindowsInstaller.ps1 -Stage Installer -Version 0.3.3
+powershell -ExecutionPolicy Bypass -File .\packaging\release\Package-Release.ps1
+```
+
+The package script refuses to overwrite an existing release; archive previous output first. Outputs: `dist/windows-package/installer/EquipmentLending-0.3.3.exe` and `dist/release/EquipmentLending-0.3.3.zip`. The complete ZIP includes installation/upgrade guidance, a demo dataset, the illustrated manual and SHA-256 checksums.
+
+## Release verification and limitations
+
+The developer verified all 15 regression test classes and the additional generated loan ID test, database migration on test and main databases, final UI workflows and local Windows installer operation. The test migration preserved four loans with no orphan charges. Independent clean-machine installation is not yet verified. Repository relocation requires final build/test verification before publication.
+
+This academic application has no authentication or role management; staff IDs are selected, not authenticated. Restrict access to the workstation and database. Repair audit events, damage/replacement pricing, external payment processing and advanced administration/reporting are outside the release scope. SMTP acceptance does not guarantee inbox delivery.
+
+See [CHANGELOG.md](CHANGELOG.md) and the [release notes](packaging/release/release-assets/RELEASE-NOTES.txt).

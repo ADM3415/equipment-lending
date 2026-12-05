@@ -1,0 +1,8 @@
+# Setup window and application branding
+Apply after the original setup-wizard patch. This patch changes the startup window, not DatabaseSetup or SetupConfig. MySQL 8.4 must still already be installed and running. The welcome page links to official installation instructions. The wizard performs database creation/verification and optional Gmail configuration; SMTP delivery is tested separately. It does not automatically install the MySQL server.
+
+For testing, use a new PowerShell terminal, remove the DB and SMTP environment variables from that process only, and run the development launcher with `-Dexec.args=--setup`. Existing saved settings remain untouched unless Configure succeeds. Use a disposable new database name or an existing provisioned application account. If MySQL initialization fails halfway, inspect the partial database and account before retrying. If saving fails after successful database preparation, Retry save does not recreate the database.
+
+The packaging script defaults to `packaging/EquipmentLending.ico`, copies the current schema into resources, removes only the previous generated image/input directories and keeps output under dist. Close the app before rebuilding. An existing installer with the same filename should be backed up or moved before rebuilding. AppImage uses the custom icon; Windows installer wrapper/icon rendering should be verified on Windows. The installer remains unsigned.
+
+Build and test AppImage before building Installer. Test the first-launch wizard, taskbar minimization/restoration, window icon, light/dark appearance, database creation/connection, saved configuration and optional email. No actual Windows build or MySQL tests were performed in this environment.

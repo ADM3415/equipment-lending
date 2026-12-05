@@ -31,13 +31,25 @@ public class LoanRegistrationService {
         this.chargeRepository = chargeRepository;
         this.itemRepository = itemRepository;
     }
-    public Loan registerLoan(int id,Student student,Item item, Staff registeredBy, LocalDate borrowDate){
+    public Loan registerLoan(int id, Student student, Item item, Staff registeredBy, LocalDate borrowDate) {
+        if (id <= 0) throw new IllegalArgumentException("Loan ID must be positive.");
+        return register(Integer.valueOf(id), student, item, registeredBy, borrowDate);
+    }
+
+    public Loan registerLoan(Student student, Item item, Staff registeredBy, LocalDate borrowDate) {
+        return register(null, student, item, registeredBy, borrowDate);
+    }
+
+    private Loan register(Integer id, Student student, Item item, Staff registeredBy, LocalDate borrowDate){
         if(item == null){
             throw new IllegalArgumentException("Item must not be null.");
         }
         
         Item storedItem = itemRepository.findById(item.getId()).orElseThrow(()-> new IllegalArgumentException("Item not found: "+item.getId()));
-        Loan createdLoan = new Loan(id, student, storedItem, registeredBy, borrowDate);
+        if (student == null || registeredBy == null || borrowDate == null) {
+            throw new IllegalArgumentException("Student, registering staff and borrowing date are required.");
+        }
+        Loan createdLoan = id == null ? null : new Loan(id, student, storedItem, registeredBy, borrowDate);
         if(!storedItem.isAvailable()){
             throw new IllegalStateException("Item not available.");
         }
@@ -67,11 +79,15 @@ public class LoanRegistrationService {
                 );
             }
         }
-        if(loanRepository.findById(id).isPresent()){
+        if(id != null && loanRepository.findById(id).isPresent()){
             throw new IllegalArgumentException("Loan id already exists : "+id);
         }
         storedItem.markAsLoaned();
-        loanRepository.insert(createdLoan);
+        if (id == null) {
+            createdLoan = loanRepository.insertNew(student, storedItem, registeredBy, borrowDate);
+        } else {
+            loanRepository.insert(createdLoan);
+        }
         itemRepository.save(storedItem);
         return createdLoan;
     }
