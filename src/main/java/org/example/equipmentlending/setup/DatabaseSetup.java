@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.regex.*;
 
 final class DatabaseSetup {
-    private static final List<String> TABLES = List.of("members","items","students","staff","teachers","loans","student_charges","payments","invoices");
+    private static final List<String> TABLES = List.of("members","items","students","staff","teachers","loans","student_charges","payments","invoices","equipment_qr_registry");
     static String url(String host, int port, String db) {
         if (!host.matches("[A-Za-z0-9.-]+") || port < 1 || port > 65535 || !db.matches("[A-Za-z0-9_]{1,64}")) throw new IllegalArgumentException("Invalid hostname, port or database name.");
         return "jdbc:mysql://"+host+":"+port+"/"+db+"?sslMode="+(host.equalsIgnoreCase("localhost")||host.equals("127.0.0.1")?"REQUIRED":"VERIFY_IDENTITY")+"&connectTimeout=5000&socketTimeout=15000";
@@ -19,7 +19,7 @@ final class DatabaseSetup {
             Matcher m=Pattern.compile("(?ms)^CREATE TABLE `([a-z_]+)` \\(.*?^\\) ENGINE=InnoDB[^;]*;").matcher(dump);
             Map<String,String> result=new HashMap<>();
             while(m.find()) { if(result.put(m.group(1),m.group())!=null) throw new IOException("Duplicate table definition."); }
-            if(!result.keySet().equals(Set.copyOf(TABLES))) throw new IOException("Schema does not match the expected nine tables.");
+            if(!result.keySet().equals(Set.copyOf(TABLES))) throw new IOException("Schema does not match the expected ten tables.");
             return result;
         }
     }
@@ -51,8 +51,41 @@ final class DatabaseSetup {
             s.executeUpdate("CREATE DATABASE `"+db+"` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci");
             s.execute("USE `"+db+"`");
             for(String table:TABLES) s.executeUpdate(defs.get(table));
+
+            s.executeUpdate("""
+                CREATE TRIGGER items_prevent_qr_token_change
+                BEFORE UPDATE ON items
+                FOR EACH ROW
+                BEGIN
+                    IF NOT (NEW.qr_token <=> OLD.qr_token) THEN
+                        SIGNAL SQLSTATE '45000'
+                        SET MESSAGE_TEXT =
+                            'Equipment QR identity cannot be changed.';
+                    END IF;
+                END
+                """);
+
+            s.executeUpdate("""
+                CREATE TRIGGER items_register_qr_identity
+                AFTER INSERT ON items
+                FOR EACH ROW
+                BEGIN
+                    INSERT INTO equipment_qr_registry (qr_token)
+                    VALUES (NEW.qr_token);
+                END
+                """);
             s.executeUpdate("CREATE USER '"+user+"'@'localhost' IDENTIFIED BY '"+secret+"'");
-            s.executeUpdate("GRANT SELECT, INSERT, UPDATE, DELETE ON `"+db+"`.* TO '"+user+"'@'localhost'");
+            for (String table : TABLES) {
+                String privileges = table.equals("equipment_qr_registry")
+                    ? "SELECT"
+                    : "SELECT, INSERT, UPDATE, DELETE";
+
+                s.executeUpdate(
+                    "GRANT " + privileges +
+                    " ON `" + db + "`.`" + table +
+                    "` TO '" + user + "'@'localhost'"
+                );
+            }
         }
         verify(dbUrl,user,secret);
         Properties p = new Properties(); p.setProperty("DB_URL",dbUrl); p.setProperty("DB_USERNAME",user); p.setProperty("DB_PASSWORD",secret); return p;

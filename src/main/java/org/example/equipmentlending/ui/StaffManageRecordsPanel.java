@@ -17,6 +17,7 @@ public final class StaffManageRecordsPanel extends JPanel {
     private final JComboBox<Kind> kind=new JComboBox<>(Kind.values());
     private final JTextField search=new JTextField(15);
     private final JButton refresh=new JButton("Search / refresh"), add=new JButton("Add record"), edit=new JButton("Edit selected"), csv=new JButton("Import CSV"), template=new JButton("CSV template"), prev=new JButton("Previous"), next=new JButton("Next");
+    private final JButton viewQr = new JButton("View QR");
     private final JLabel status=new JLabel("Ready");
     private final DefaultTableModel model=new DefaultTableModel(){public boolean isCellEditable(int r,int c){return false;} public Class<?> getColumnClass(int c){return c==0?Integer.class:String.class;}};
     private final JTable table=new JTable(model);
@@ -40,13 +41,13 @@ public final class StaffManageRecordsPanel extends JPanel {
             }
             return component;
         });JScrollPane scroll=new JScrollPane(table);StaffUiTheme.cleanScroll(scroll,false);scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);add(scroll,BorderLayout.CENTER);
-        JPanel bottom=new JPanel(new BorderLayout(0,6));JPanel actions=new JPanel(new FlowLayout(FlowLayout.LEFT,6,0));for(JButton b:new JButton[]{add,edit,csv,template})actions.add(b);bottom.add(actions,BorderLayout.NORTH);JPanel page=new JPanel(new FlowLayout(FlowLayout.RIGHT,6,0));page.add(prev);page.add(next);JPanel footer=new JPanel(new BorderLayout());footer.add(status,BorderLayout.CENTER);footer.add(page,BorderLayout.EAST);bottom.add(footer,BorderLayout.SOUTH);add(bottom,BorderLayout.SOUTH);
-        kind.addActionListener(e->{offset=0;load();});refresh.addActionListener(e->{offset=0;load();});search.addActionListener(e->{offset=0;load();});prev.addActionListener(e->{offset=Math.max(0,offset-PAGE);load();});next.addActionListener(e->{offset+=PAGE;load();});add.addActionListener(e->form(null));edit.addActionListener(e->{int i=table.getSelectedRow();if(i>=0)form(rows.get(table.convertRowIndexToModel(i)));});csv.addActionListener(e->importFile());template.addActionListener(e->saveTemplate());table.getSelectionModel().addListSelectionListener(e->controls());
+        JPanel bottom=new JPanel(new BorderLayout(0,6));JPanel actions=new JPanel(new FlowLayout(FlowLayout.LEFT,6,0));for(JButton b:new JButton[]{add,edit,csv,template,viewQr})actions.add(b);bottom.add(actions,BorderLayout.NORTH);JPanel page=new JPanel(new FlowLayout(FlowLayout.RIGHT,6,0));page.add(prev);page.add(next);JPanel footer=new JPanel(new BorderLayout());footer.add(status,BorderLayout.CENTER);footer.add(page,BorderLayout.EAST);bottom.add(footer,BorderLayout.SOUTH);add(bottom,BorderLayout.SOUTH);
+        kind.addActionListener(e->{offset=0;load();});refresh.addActionListener(e->{offset=0;load();});search.addActionListener(e->{offset=0;load();});prev.addActionListener(e->{offset=Math.max(0,offset-PAGE);load();});next.addActionListener(e->{offset+=PAGE;load();});add.addActionListener(e->form(null));edit.addActionListener(e->{int i=table.getSelectedRow();if(i>=0)form(rows.get(table.convertRowIndexToModel(i)));});viewQr.addActionListener(e->showEquipmentQr());csv.addActionListener(e->importFile());template.addActionListener(e->saveTemplate());table.getSelectionModel().addListSelectionListener(e->controls());
         liveTimer=StaffLiveSearch.debounce(search,()->{searchDirty=true;table.clearSelection();controls();},()->{if(isShowing()){offset=0;load();}});controls();
     }
     public void onShown(){if(!busy){offset=0;load();}}
     private Kind current(){return (Kind)kind.getSelectedItem();}
-    private void controls(){boolean ready=!busy&&!reading&&!searchDirty;kind.setEnabled(!busy&&!reading);search.setEnabled(!busy);refresh.setEnabled(!busy&&!reading);add.setEnabled(ready);edit.setEnabled(ready&&table.getSelectedRow()>=0);csv.setEnabled(ready);template.setEnabled(ready);prev.setEnabled(ready&&offset>0);next.setEnabled(ready&&hasNext);}
+    private void controls(){boolean ready=!busy&&!reading&&!searchDirty;kind.setEnabled(!busy&&!reading);search.setEnabled(!busy);refresh.setEnabled(!busy&&!reading);add.setEnabled(ready);edit.setEnabled(ready&&table.getSelectedRow()>=0);csv.setEnabled(ready);template.setEnabled(ready);viewQr.setVisible(current()==Kind.EQUIPMENT);viewQr.setEnabled(ready&&current()==Kind.EQUIPMENT&&table.getSelectedRow()>=0);prev.setEnabled(ready&&offset>0);next.setEnabled(ready&&hasNext);}
     private <T> void run(String message,Callable<T> job,Consumer<T> success){if(busy)return;busy=true;putClientProperty(StaffUiTheme.BUSY,true);controls();status.setText(message);new SwingWorker<T,Void>(){protected T doInBackground()throws Exception{return job.call();}protected void done(){busy=false;putClientProperty(StaffUiTheme.BUSY,false);controls();try{success.accept(get());}catch(Exception ex){Throwable cause=ex.getCause()==null?ex:ex.getCause();status.setText("Operation failed");String msg=cause instanceof SQLException s?"Database rejected the operation (SQL state "+s.getSQLState()+"). Check duplicate IDs/email and permissions.":cause.getMessage();JOptionPane.showMessageDialog(StaffManageRecordsPanel.this,msg,"Unable to complete",JOptionPane.ERROR_MESSAGE);}}}.execute();}
     private void load(){
         liveTimer.stop();if(busy||reading){searchPending=true;searchDirty=true;controls();return;}
@@ -66,6 +67,55 @@ public final class StaffManageRecordsPanel extends JPanel {
         }.execute();
     }
     private void form(Entry existing){Kind k=current();JTextField id=new JTextField(existing==null?"":Integer.toString(existing.id())),name=new JTextField(existing==null?"":existing.name()),detail=new JTextField(existing==null?"":existing.detail()),location=new JTextField(existing==null?"":existing.extra());JComboBox<String> type=new JComboBox<>(new String[]{"LAPTOP","CAMERA","PROJECTOR"});JCheckBox active=new JCheckBox("Active",existing==null||Boolean.parseBoolean(existing.extra()));if(existing!=null){id.setEditable(false);type.setSelectedItem(existing.detail());type.setEnabled(false);}JPanel fields=new JPanel(new GridLayout(0,2,8,8));fields.add(new JLabel("ID"));fields.add(id);fields.add(new JLabel("Name"));fields.add(name);if(k==Kind.STUDENTS){fields.add(new JLabel("University email"));fields.add(detail);fields.add(new JLabel("Enrollment status"));fields.add(active);}if(k==Kind.EQUIPMENT){fields.add(new JLabel("Type"));fields.add(type);fields.add(new JLabel("Storage location"));fields.add(location);}if(JOptionPane.showConfirmDialog(this,fields,existing==null?"Add "+k:"Edit "+k,JOptionPane.OK_CANCEL_OPTION)!=JOptionPane.OK_OPTION)return;try{Entry e=new Entry(Integer.parseInt(id.getText().trim()),name.getText(),k==Kind.EQUIPMENT?(String)type.getSelectedItem():detail.getText(),k==Kind.STUDENTS?Boolean.toString(active.isSelected()):location.getText());run("Saving record…",()->{var repo=new JdbcRecordManagementRepository();if(existing==null)repo.add(k,e);else repo.edit(k,e);return true;},ok->{JOptionPane.showMessageDialog(this,"Record saved.");load();});}catch(NumberFormatException ex){JOptionPane.showMessageDialog(this,"Enter a positive whole-number ID.");}}
+    private record QrPreview(
+        org.example.equipmentlending.repository.EquipmentQrRepository.EquipmentLabel equipment,
+        java.awt.image.BufferedImage image
+    ) {}
+
+    private void showEquipmentQr() {
+
+        if (busy || reading || searchDirty ||
+            current() != Kind.EQUIPMENT) {
+            return;
+        }
+
+        int selected = table.getSelectedRow();
+
+        if (selected < 0) {
+            return;
+        }
+
+        int id = rows.get(
+            table.convertRowIndexToModel(selected)
+        ).id();
+
+        run("Loading equipment QR...", () -> {
+
+            var equipment =
+                new org.example.equipmentlending.repository.EquipmentQrRepository()
+                    .findById(id)
+                    .orElseThrow(() ->
+                        new IllegalStateException(
+                            "Equipment no longer exists."
+                        )
+                    );
+
+            var image =
+                org.example.equipmentlending.service.EquipmentQrService
+                    .generate(equipment.token(), 288);
+
+            return new QrPreview(equipment, image);
+
+        }, preview -> {
+
+            status.setText("Equipment QR ready");
+
+            EquipmentQrDialog.show(
+                this, preview.equipment(), preview.image()
+            );
+        });
+    }
+
     private void saveTemplate(){Kind k=current();JFileChooser chooser=new JFileChooser();chooser.setSelectedFile(new java.io.File(k.name().toLowerCase(java.util.Locale.ROOT)+"-template.csv"));if(chooser.showSaveDialog(this)!=JFileChooser.APPROVE_OPTION)return;Path path=chooser.getSelectedFile().toPath();if(!path.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".csv"))path=Path.of(path.toString()+".csv");try{java.nio.file.Files.writeString(path,k.header+System.lineSeparator(),java.nio.charset.StandardCharsets.UTF_8,java.nio.file.StandardOpenOption.CREATE_NEW);JOptionPane.showMessageDialog(this,"CSV template saved. Add one record per row.");}catch(java.io.IOException ex){JOptionPane.showMessageDialog(this,"Could not save template. Choose a new writable filename.");}}
     private void importFile(){Kind k=current();JFileChooser chooser=new JFileChooser();chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("CSV files","csv"));if(chooser.showOpenDialog(this)!=JFileChooser.APPROVE_OPTION)return;Path path=chooser.getSelectedFile().toPath();if(JOptionPane.showConfirmDialog(this,"Import new "+k+" records?\nRequired header: "+k.header+"\n"+(k==Kind.EQUIPMENT?"Type: LAPTOP, CAMERA or PROJECTOR.\n":k==Kind.STUDENTS?"Active: true or false.\n":"")+"Existing records will not be overwritten; any rejected row rolls back the entire import.","Confirm import",JOptionPane.OK_CANCEL_OPTION)!=JOptionPane.OK_OPTION)return;run("Importing records…",()->new JdbcRecordManagementRepository().importCsv(k,path),count->{JOptionPane.showMessageDialog(this,count+" records imported.");offset=0;load();});}
 }

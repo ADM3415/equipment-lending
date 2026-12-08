@@ -49,6 +49,8 @@ CREATE TABLE `items` (
   `storage_location` varchar(150) NOT NULL,
   `status` enum('IN_STOCK','ON_LOAN','LOST') NOT NULL,
   PRIMARY KEY (`id`),
+  `qr_token` char(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT (UUID()),
+  UNIQUE KEY `uq_items_qr_token` (`qr_token`),
   CONSTRAINT `items_chk_1` CHECK ((`id` > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -214,3 +216,34 @@ CREATE TABLE `teachers` (
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2026-11-25 10:57:18
+
+
+-- Permanent equipment QR identity registry.
+
+CREATE TABLE `equipment_qr_registry` (
+  `qr_token` char(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `issued_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`qr_token`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+DELIMITER $$
+
+CREATE TRIGGER items_prevent_qr_token_change
+BEFORE UPDATE ON items
+FOR EACH ROW
+BEGIN
+    IF NOT (NEW.qr_token <=> OLD.qr_token) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Equipment QR identity cannot be changed.';
+    END IF;
+END$$
+
+CREATE TRIGGER items_register_qr_identity
+AFTER INSERT ON items
+FOR EACH ROW
+BEGIN
+    INSERT INTO equipment_qr_registry (qr_token)
+    VALUES (NEW.qr_token);
+END$$
+
+DELIMITER ;

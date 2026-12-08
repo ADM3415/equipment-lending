@@ -24,6 +24,7 @@ public class StaffDashboard {
         INVOICES("Manage Invoices", "FINANCE", "Create, view and send invoices", 6, StaffInvoiceWindow::createPanel),
         RECORDS("Browse Records", "RECORDS", "Consult equipment and loan history", 8, null),
         MANAGE("Manage Records", "RECORDS", "Add and edit master records", 8, StaffManageRecordsPanel::new),
+        SCANNER("Scanner Companion", "DEVICES", "Connect an Android scanner", 8, null),
         SETTINGS("Settings", "CONFIGURATION", "Manage application settings", 10, StaffEmailSettings::createPanel);
         final String title, category, description;
         final int icon;
@@ -42,6 +43,11 @@ public class StaffDashboard {
     private JLabel countStatus;
     private boolean countsLoading, refreshQueued;
     private Page current = Page.HOME;
+
+    private final StaffScannerPanel scannerPanel =
+        new StaffScannerPanel();
+
+    private boolean closing;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -70,7 +76,11 @@ public class StaffDashboard {
             @Override public void windowClosing(WindowEvent e) {
                 if (busy()) {
                     JOptionPane.showMessageDialog(window, "Wait for the current operation to finish before closing.");
-                } else window.dispose();
+                } else if (!closing) {
+                    closing = true;
+                    window.setEnabled(false);
+                    scannerPanel.shutdown(window::dispose);
+                }
             }
         });
         showPage(Page.HOME);
@@ -79,6 +89,7 @@ public class StaffDashboard {
         window.setSize(Math.min(1260, available.width), Math.min(800, available.height));
         window.setLocationRelativeTo(null);
         window.setVisible(true);
+        scannerPanel.start();
     }
 
     private JPanel sidebar() {
@@ -165,7 +176,7 @@ public class StaffDashboard {
         if(busy()) return;
         JPanel panel=pages.get(page);
         if(panel==null) {
-            panel=page==Page.HOME?overview():page==Page.RECORDS?new StaffRecordsPanel(this::openRecordAction):page.factory.get();
+            panel=page==Page.SCANNER?scannerPanel:page==Page.HOME?overview():page==Page.RECORDS?new StaffRecordsPanel(this::openRecordAction):page.factory.get();
             panel.addPropertyChangeListener(StaffUiTheme.BUSY,e -> updateNavigation());
             pages.put(page,panel); workspace.add(panel,page.name());
         }
@@ -252,7 +263,7 @@ public class StaffDashboard {
         }
         statistics.add(tiles,BorderLayout.CENTER);content.add(statistics,BorderLayout.NORTH);
         JPanel modules=new JPanel(new GridLayout(3,2,8,8)); modules.setOpaque(false);
-        for(Page page:Page.values()) if(page!=Page.HOME && page!=Page.RECORDS && page!=Page.MANAGE && page!=Page.SETTINGS) {
+        for(Page page:Page.values()) if(page!=Page.HOME && page!=Page.RECORDS && page!=Page.MANAGE && page!=Page.SETTINGS && page!=Page.SCANNER) {
             JButton card=StaffUiTheme.navigationCard(page.icon,page.category,page.title,page.description,()->showPage(page));modules.add(card);
         }
         content.add(modules,BorderLayout.CENTER);
