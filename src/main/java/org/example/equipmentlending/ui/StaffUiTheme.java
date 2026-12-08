@@ -95,6 +95,7 @@ final class StaffUiTheme {
                     case 5 -> { g.drawRoundRect(2,5,20,14,3,3); g.drawLine(2,10,22,10); g.drawLine(6,15,10,15); }
                     case 6 -> { g.drawRoundRect(5,2,14,20,2,2); g.drawLine(8,7,16,7); g.drawLine(8,12,16,12); g.drawLine(8,17,13,17); }
                     case 9 -> { g.drawOval(3,3,13,13); g.drawLine(14,14,21,21); }
+                    case 10 -> { g.drawOval(5,5,14,14); g.drawOval(9,9,6,6); for(int i=0;i<8;i++){ double a=i*Math.PI/4; g.drawLine((int)Math.round(12+7*Math.cos(a)),(int)Math.round(12+7*Math.sin(a)),(int)Math.round(12+10*Math.cos(a)),(int)Math.round(12+10*Math.sin(a))); } }
                     case 8 -> { g.drawRoundRect(3,4,18,16,2,2); g.drawLine(3,9,21,9); g.drawLine(9,9,9,20); g.drawLine(3,14,21,14); }
                     default -> { g.drawLine(5,12,19,12); g.drawLine(14,7,19,12); g.drawLine(14,17,19,12); }
                 }

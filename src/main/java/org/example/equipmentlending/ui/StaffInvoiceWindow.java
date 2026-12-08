@@ -251,12 +251,20 @@ public class StaffInvoiceWindow {
                         JOptionPane.showMessageDialog(contentPanel, "Waiting for dispatch was interrupted.");
                     } catch (ExecutionException failure) {
                         Throwable cause = failure.getCause();
-                        cause.printStackTrace();
-                        String message = cause instanceof InvoiceDeliveryUncertainException
-                                ? "Delivery status is uncertain. Check before retrying."
-                                : "Could not dispatch invoice: " + cause.getMessage();
-                        JOptionPane.showMessageDialog(contentPanel, message,
-                                "Invoice dispatch", JOptionPane.ERROR_MESSAGE);
+                        if (!(cause instanceof InvoiceDeliveryUncertainException)
+                                && StaffEmailSettings.isConfigurationFailure(cause)) {
+                            int open = JOptionPane.showOptionDialog(contentPanel,
+                                "Email authentication failed or email is not configured.\nCheck the billing address and Google app password in Settings.",
+                                "Invoice dispatch", JOptionPane.DEFAULT_OPTION, JOptionPane.ERROR_MESSAGE,
+                                null, new Object[]{"Open email settings", "Close"}, "Open email settings");
+                            if (open == 0) javax.swing.SwingUtilities.invokeLater(() -> StaffEmailSettings.open(contentPanel));
+                        } else {
+                            String message = cause instanceof InvoiceDeliveryUncertainException
+                                    ? "Delivery status is uncertain. Check before retrying."
+                                    : "Could not dispatch invoice: " + cause.getMessage();
+                            JOptionPane.showMessageDialog(contentPanel, message,
+                                    "Invoice dispatch", JOptionPane.ERROR_MESSAGE);
+                        }
                     } finally {
                         if (!refreshStarted) {
                             selection.clear();

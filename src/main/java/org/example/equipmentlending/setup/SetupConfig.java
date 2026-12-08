@@ -50,6 +50,22 @@ public final class SetupConfig {
         } finally { Files.deleteIfExists(tmp); }
         cached = new Properties(); cached.putAll(values);
     }
+    /** Read only persisted values, never environment overrides. */
+    public static synchronized String savedValue(String key) {
+        return saved().getProperty(key);
+    }
+    public static boolean emailOverridden() {
+        return java.util.stream.Stream.of("SMTP_USERNAME", "SMTP_PASSWORD")
+            .anyMatch(k -> System.getenv(k) != null && !System.getenv(k).isBlank());
+    }
+    public static synchronized void saveEmail(String address, String password) throws Exception {
+        if (emailOverridden()) throw new IllegalStateException("Email settings are overridden by environment variables.");
+        Properties values = new Properties();
+        values.putAll(saved());
+        values.setProperty("SMTP_USERNAME", address);
+        values.setProperty("SMTP_PASSWORD", password);
+        save(values);
+    }
     // DPAPI CurrentUser: credentials are passed through stdin, not command-line arguments.
     private static String crypt(String value, boolean encrypt) throws Exception {
         if (!System.getProperty("os.name").startsWith("Windows")) throw new IOException("Persistent setup requires Windows DPAPI.");

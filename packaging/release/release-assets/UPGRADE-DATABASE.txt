@@ -1,6 +1,6 @@
-EQUIPMENT LENDING | Existing database upgrade to 0.3.3
+EQUIPMENT LENDING | Existing database upgrade to 0.3.4
 
-Fresh databases created by the 0.3.3 wizard need no migration. The installer
+Fresh databases created by the 0.3.4 wizard need no migration. The installer
 DOES NOT automatically migrate existing databases. A MySQL administrator
 must perform the following once for each old database.
 
@@ -19,8 +19,24 @@ must perform the following once for each old database.
    Do not continue until the failure is understood.
 7. Verify auto_increment, no orphan charges, unchanged loan count/IDs,
    and foreign_key_checks restored to its original value (normally 1).
-8. Launch 0.3.3 and verify loan registration using appropriate test records.
+8. Launch 0.3.4 and verify loan registration using appropriate test records.
 
 Never run the original schema.sql on an existing database: it contains DROP
 TABLE statements. The migration does not intentionally delete or renumber
 records. MySQL DDL is not reversible by a normal transaction. Retain backups.
+
+ADDITIONAL INVOICE ID CHECK FOR VERSION 0.3.4
+
+Some older databases may not automatically generate invoice IDs.
+
+1. Back up the database and stop application/database writers.
+2. Confirm that the selected database is correct.
+3. Review and execute the pre-check queries in 004_auto_invoice_ids.sql.
+4. If invoices.id already has AUTO_INCREMENT, skip the migration.
+5. Otherwise, have an administrator verify the existing column,
+   primary key, positive IDs and invoices_chk_1 constraint.
+6. Apply the documented ALTER statement only if all conditions match.
+7. Verify that invoice IDs are generated automatically.
+
+The ALTER statement is intentionally commented out in the migration file.
+Fresh installations using the current schema need neither migration.

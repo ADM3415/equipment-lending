@@ -1,30 +1,35 @@
-EQUIPMENT LENDING 0.3.3 | 5 December 2026
+EQUIPMENT LENDING 0.3.4 | 6 December 2026
 
-Changes since 0.3.2
-- Automatically generated loan IDs, retrieved through JDBC.
-- Registration form no longer requests a manual loan ID.
-- Updated fresh-install schema; one-time migration for existing databases.
-- Existing automatic charge, invoice and payment IDs unchanged.
+NEW FEATURES
+- Professional HTML invoice emails.
+- Automatic live search across record selectors and browsers.
+- Automatic clearing when beginning a new record selection.
+- Integrated email settings.
+- Gmail authentication testing before saving credentials.
+- Email authentication validation during initial setup.
+- Direct access to settings following email authentication errors.
 
-Included from earlier releases
-- Single-window Swing interface with light/dark themes, record searches,
-  filters, contextual actions and CSV export.
-- Loan registration, returns, loss, repair, payments and invoice workflows.
-- Manage Records for students, staff, teachers and equipment; CSV imports.
-- First-launch setup and optional fictional demonstration data.
-- Windows installer, bundled Java runtime, custom icon and shortcuts.
+IMPROVEMENTS
+- Centered table headers and record values.
+- Responsive searches with stale-result prevention.
+- Improved email configuration recovery.
+- Legacy invoice ID migration instructions.
 
-Verification reported by the developer
-- MySQL 8.4 test migration preserved 4 loans; zero orphan charges.
-- GeneratedLoanIdTest passed (IDs 910009 and 910010; fixtures removed).
-- All 15 existing regression test classes passed.
-- Main database migration and final UI verification passed.
-- v0.3.3 installer tested successfully on the developer's computer.
+SECURITY
+- Passwords protected using Windows DPAPI.
+- Invalid email credentials cannot replace working credentials
+  through the validated email settings workflow.
+- No billing credentials are included in the release.
 
-Known limitations
-- Clean-machine installation has not been independently verified.
-- Existing databases require administrator-led migration.
-- MySQL installation and Gmail credentials may require user action.
-- No authentication/role management or external payment processing.
-- Illustrated manual is an earlier edition; START-HERE.txt supersedes it
-  where record management and automatic loan IDs are concerned.
+KNOWN LIMITATIONS
+- Independent clean-machine installation remains unverified.
+- Existing databases may require administrator-led migrations.
+- MySQL is a separate dependency.
+- No staff authentication or role management.
+- Illustrated PDF manual predates the latest interface changes.
+
+PLANNED FOR FUTURE RELEASES
+- Database settings management.
+- Professional formatted record references.
+- Equipment QR codes and printable labels.
+- Secure mobile scan-to-return workflow.

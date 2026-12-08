@@ -82,14 +82,14 @@ public final class SetupWizard {
     }
     private JPanel database() { JPanel p=vertical();ButtonGroup g=new ButtonGroup();g.add(existing);g.add(create);p.add(existing);p.add(create);p.add(Box.createVerticalStrut(12)); JPanel f=new JPanel(new GridLayout(0,2,10,8));row(f,new JLabel("MySQL host"),host);row(f,new JLabel("Port"),port);row(f,new JLabel("Database name"),db);row(f,accountLabel,user);row(f,new JLabel("Password"),password);p.add(f);p.add(Box.createVerticalStrut(10));p.add(new JLabel("<html>New database mode creates a dedicated app account.<br>For an existing database, use its provisioned app account.</html>"));existing.addActionListener(e->mode(false));create.addActionListener(e->mode(true));return p; }
     private void mode(boolean isCreate) { host.setEditable(!isCreate);if(isCreate)host.setText("localhost");user.setText(isCreate?"root":"equipment_app");password.setText("");accountLabel.setText(isCreate?"Setup administrator":"Database account"); }
-    private JPanel mail() { JPanel p=vertical();p.add(skip);p.add(Box.createVerticalStrut(12));JPanel f=new JPanel(new GridLayout(0,2,10,8));row(f,new JLabel("Gmail address"),email);row(f,new JLabel("Google app password"),smtp);p.add(f);email.setEnabled(false);smtp.setEnabled(false);skip.addActionListener(e->{email.setEnabled(!skip.isSelected());smtp.setEnabled(!skip.isSelected());});p.add(Box.createVerticalStrut(12));p.add(new JLabel("Email delivery must be tested separately after setup."));return p; }
+    private JPanel mail() { JPanel p=vertical();p.add(skip);p.add(Box.createVerticalStrut(12));JPanel f=new JPanel(new GridLayout(0,2,10,8));row(f,new JLabel("Gmail address"),email);row(f,new JLabel("Google app password"),smtp);p.add(f);email.setEnabled(false);smtp.setEnabled(false);skip.addActionListener(e->{email.setEnabled(!skip.isSelected());smtp.setEnabled(!skip.isSelected());});p.add(Box.createVerticalStrut(12));p.add(new JLabel("Gmail authentication is checked before continuing."));return p; }
     private JPanel configuration() { JPanel p=vertical();review.setEditable(false);review.setLineWrap(true);review.setWrapStyleWord(true);p.add(new JScrollPane(review));p.add(Box.createVerticalStrut(14));p.add(status);p.add(Box.createVerticalStrut(8));progress.setStringPainted(true);progress.setString("Not started");p.add(progress);return p; }
     private JPanel finishPage() {
         JPanel p=vertical();p.add(new JLabel("<html>Database setup is complete.<br>Choose how to populate your records. You can also use Manage Records later.</html>"));p.add(Box.createVerticalStrut(10));
         JButton manage=new JButton("Import CSV / add records"), demo=new JButton("Load fictional demo records");p.add(manage);p.add(Box.createVerticalStrut(6));p.add(demo);p.add(Box.createVerticalStrut(12));p.add(launch);
         manage.addActionListener(e->{var panel=new org.example.equipmentlending.ui.StaffManageRecordsPanel();JDialog dialog=new JDialog(frame,"Initial records",true);dialog.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);dialog.addWindowListener(new WindowAdapter(){public void windowClosing(WindowEvent e){if(!Boolean.TRUE.equals(panel.getClientProperty("workflowBusy")))dialog.dispose();}});AppBrand.apply(dialog);dialog.setContentPane(panel);dialog.setSize(760,550);dialog.setLocationRelativeTo(frame);panel.onShown();dialog.setVisible(true);});
         demo.addActionListener(e->{if(JOptionPane.showConfirmDialog(frame,"Create fictional demo records in an EMPTY database? No real records will be overwritten.","Demo records",JOptionPane.YES_NO_OPTION)!=JOptionPane.YES_OPTION)return;busy=true;buttons();manage.setEnabled(false);demo.setEnabled(false);new SwingWorker<Void,Void>(){protected Void doInBackground()throws Exception{new org.example.equipmentlending.repository.JdbcRecordManagementRepository().demo();return null;}protected void done(){busy=false;buttons();manage.setEnabled(true);demo.setEnabled(true);try{get();message("Demo records created. Replace the fictional student email before sending an invoice.");}catch(Exception ex){message("Demo data was not added. Database must be empty and writable.");}}}.execute();});
-        p.add(Box.createVerticalStrut(10));p.add(new JLabel("<html>Finish without adding records to start empty.<br>Email delivery requires a separate test.<br>To pin the installed app, right-click its Windows taskbar icon.</html>"));return p;
+        p.add(Box.createVerticalStrut(10));p.add(new JLabel("<html>Finish without adding records to start empty.<br>Email authentication is verified if enabled.<br>To pin the installed app, right-click its Windows taskbar icon.</html>"));return p;
     }
     private static JPanel vertical(){JPanel p=new JPanel();p.setLayout(new BoxLayout(p,BoxLayout.Y_AXIS));return p;}
     private static void row(JPanel p,JLabel l,JComponent c){p.add(l);p.add(c);}
@@ -101,6 +101,23 @@ public final class SetupWizard {
         if(step==0 && Arrays.stream(new String[]{"DB_URL","DB_USERNAME","DB_PASSWORD","SMTP_USERNAME","SMTP_PASSWORD"}).anyMatch(k->System.getenv(k)!=null&&!System.getenv(k).isBlank())){message("Environment variables override saved settings. Launch setup from a session without the DB and SMTP variables.");return;}
         if(step==1){try{DatabaseSetup.url(host.getText().trim(),Integer.parseInt(port.getText().trim()),db.getText().trim());if(user.getText().trim().isEmpty()||password.getPassword().length==0)throw new IllegalArgumentException();}catch(IllegalArgumentException e){message("Enter a valid host, port, database name, account and password.");return;}}
         if(step==2){if(!skip.isSelected()&&(!email.getText().contains("@")||smtp.getPassword().length==0)){message("Enter both email credentials or select Skip email configuration.");return;}review.setText((create.isSelected()?"Create a NEW local database":"Connect to existing database")+"\nServer: "+host.getText().trim()+":"+port.getText().trim()+"\nDatabase: "+db.getText().trim()+"\nEmail: "+(skip.isSelected()?"Skipped":email.getText().trim())+"\n\nExisting records will not be overwritten. A failed initialization may leave a partial new database/account.");review.setCaretPosition(0);}
+        if(step==2 && !skip.isSelected()) {
+            final String address=email.getText().trim();
+            char[] chars=smtp.getPassword();
+            final String secret=new String(chars).replaceAll("\\s+", "");
+            Arrays.fill(chars, '\0');
+            busy=true;buttons();
+            new SwingWorker<Void,Void>() {
+                protected Void doInBackground() throws Exception {
+                    EmailConnectionCheck.test(address,secret);return null;
+                }
+                protected void done() {
+                    busy=false;buttons();
+                    try { get();go(3); }
+                    catch(Exception failure) { message(EmailConnectionCheck.describe(failure)); }
+                }
+            }.execute();return;
+        }
         if(step==3){configure();return;}go(step+1);
     }
     private void configure(){

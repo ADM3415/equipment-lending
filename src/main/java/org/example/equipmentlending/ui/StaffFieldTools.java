@@ -21,36 +21,29 @@ final class StaffFieldTools {
         row.add(field,BorderLayout.CENTER); row.add(button,BorderLayout.EAST); return row;
     }
     static JPanel searchable(JTextField field, Supplier<Kind> kind) {
+        field.addMouseListener(new java.awt.event.MouseAdapter(){
+            public void mousePressed(java.awt.event.MouseEvent e){
+                if(field.isEnabled() && field.isEditable() && java.util.Objects.equals(field.getClientProperty("selectedLookupId"),field.getText())){
+                    field.putClientProperty("selectedLookupId",null);field.setText("");
+                }
+            }
+        });
+        field.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){
+            private void changed(){field.putClientProperty("selectedLookupId",null);}
+            public void insertUpdate(javax.swing.event.DocumentEvent e){changed();}
+            public void removeUpdate(javax.swing.event.DocumentEvent e){changed();}
+            public void changedUpdate(javax.swing.event.DocumentEvent e){changed();}
+        });
         return wrap(field,"Search",()->search(field,kind.get()));
     }
     static JPanel date(JTextField field) { return wrap(field,"Calendar",()->calendar(field)); }
     private static void search(JTextField field, Kind kind) {
         JDialog dialog=new JDialog(SwingUtilities.getWindowAncestor(field),"Select "+kind.name().toLowerCase().replace('_',' '),Dialog.ModalityType.APPLICATION_MODAL);
-        JPanel root=new JPanel(new BorderLayout(10,10)); root.setBorder(BorderFactory.createEmptyBorder(16,16,16,16));
-        JTextField term=new JTextField(field.getText(),25); JButton find=new JButton("Search");
-        JPanel top=new JPanel(new BorderLayout(8,0)); top.add(term); top.add(find,BorderLayout.EAST); root.add(top,BorderLayout.NORTH);
-        DefaultListModel<Choice> model=new DefaultListModel<>(); JList<Choice> list=new JList<>(model); list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        root.add(new JScrollPane(list),BorderLayout.CENTER);
-        JLabel info=new JLabel("Search by ID or name/details."); JButton use=new JButton("Use selection"); use.setEnabled(false);
-        JButton cancel=new JButton("Cancel"); JPanel actions=new JPanel(new FlowLayout(FlowLayout.RIGHT)); actions.add(cancel); actions.add(use);
-        JPanel bottom=new JPanel(new BorderLayout()); bottom.add(info,BorderLayout.NORTH); bottom.add(actions,BorderLayout.SOUTH); root.add(bottom,BorderLayout.SOUTH);
-        list.addListSelectionListener(e -> use.setEnabled(!list.isSelectionEmpty() && find.isEnabled()));
-        use.addActionListener(e -> { Choice choice=list.getSelectedValue(); if(choice!=null && find.isEnabled()){field.setText(Integer.toString(choice.id())); dialog.dispose();} });
-        list.addMouseListener(new java.awt.event.MouseAdapter(){ public void mouseClicked(java.awt.event.MouseEvent e){ if(e.getClickCount()==2 && use.isEnabled() && list.locationToIndex(e.getPoint())>=0 && list.getCellBounds(list.locationToIndex(e.getPoint()),list.locationToIndex(e.getPoint())).contains(e.getPoint())) use.doClick(); }});
-        cancel.addActionListener(e -> dialog.dispose());
-        find.addActionListener(e -> {
-            String query=term.getText(); find.setEnabled(false); use.setEnabled(false); model.clear(); info.setText("Searching…");
-            new SwingWorker<List<Choice>,Void>() {
-                protected List<Choice> doInBackground() throws Exception { return new JdbcStaffReadRepository().search(kind,query); }
-                protected void done(){ if(!dialog.isDisplayable()) return; try { List<Choice> rows=get(); rows.forEach(model::addElement); info.setText(rows.isEmpty()?"No matching records.":rows.size()+" result(s)"+(rows.size()==100?" — refine search for more.":"")); }
-                    catch(InterruptedException ex){Thread.currentThread().interrupt();info.setText("Search interrupted.");}
-                    catch(Exception ex){info.setText("Search failed. Check database connection and retry.");}
-                    finally{find.setEnabled(true);use.setEnabled(!list.isSelectionEmpty());} }
-            }.execute();
-        });
-        term.addActionListener(e -> {if(find.isEnabled())find.doClick();});
-        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);dialog.setContentPane(root);dialog.setSize(640,420);dialog.setLocationRelativeTo(field);
-        SwingUtilities.invokeLater(find::doClick);dialog.setVisible(true);
+        // A new lookup starts blank; cancelling preserves the existing form ID.
+        StaffLiveSearch.<Choice>dialog(dialog,"","Search by ID or name/details.","Use selection",
+            text -> () -> new JdbcStaffReadRepository().search(kind,text),
+            (choice,text) -> {field.setText(Integer.toString(choice.id()));field.putClientProperty("selectedLookupId",field.getText());});
+        dialog.setSize(640,420);dialog.setLocationRelativeTo(field);dialog.setVisible(true);
     }
     private static void calendar(JTextField field) {
         LocalDate initial; try{initial=LocalDate.parse(field.getText().trim());}catch(Exception ex){initial=LocalDate.now();}

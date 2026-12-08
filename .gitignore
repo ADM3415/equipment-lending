@@ -37,3 +37,6 @@ backup*.sql
 equipment-lending-*.zip
 EquipmentLending-*.zip
 '@ | Set-Content .gitignore -Encoding UTF8
+# Temporary development patches
+/settings-patch/
+/integrated-settings-patch/

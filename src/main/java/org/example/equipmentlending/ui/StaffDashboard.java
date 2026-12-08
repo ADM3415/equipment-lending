@@ -23,7 +23,8 @@ public class StaffDashboard {
         PAYMENT("Record Payment", "FINANCE", "Record a received payment", 5, StaffPaymentWindow::createPanel),
         INVOICES("Manage Invoices", "FINANCE", "Create, view and send invoices", 6, StaffInvoiceWindow::createPanel),
         RECORDS("Browse Records", "RECORDS", "Consult equipment and loan history", 8, null),
-        MANAGE("Manage Records", "RECORDS", "Add and edit master records", 8, StaffManageRecordsPanel::new);
+        MANAGE("Manage Records", "RECORDS", "Add and edit master records", 8, StaffManageRecordsPanel::new),
+        SETTINGS("Settings", "CONFIGURATION", "Manage application settings", 10, StaffEmailSettings::createPanel);
         final String title, category, description;
         final int icon;
         final Supplier<JPanel> factory;
@@ -58,6 +59,7 @@ public class StaffDashboard {
         root.add(sidebar(), BorderLayout.WEST);
         root.add(workspace, BorderLayout.CENTER);
         window.setContentPane(root);
+        window.getRootPane().putClientProperty("openEmailSettings", (Runnable) () -> showPage(Page.SETTINGS));
         bind("ctrl F","globalSearch",this::globalSearch);
         bind("ctrl 0","home",()->showPage(Page.HOME));
         bind("ctrl 1","registration",()->showPage(Page.REGISTER));
@@ -94,6 +96,7 @@ public class StaffDashboard {
         JPanel menu = new JPanel(); menu.setOpaque(false); menu.setLayout(new BoxLayout(menu,BoxLayout.Y_AXIS));
         String group = "";
         for (Page page:Page.values()) {
+            if (page == Page.SETTINGS) continue;
             if (!group.equals(page.category)) {
                 group=page.category;
                 if(page!=Page.HOME) menu.add(Box.createVerticalStrut(3));
@@ -119,6 +122,20 @@ public class StaffDashboard {
         themeButton.setAlignmentX(Component.LEFT_ALIGNMENT);
         themeButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
         themeButton.setMargin(new Insets(3, 10, 3, 10));
+        JButton settingsButton = new JButton("Settings");
+        settingsButton.setBackground(StaffUiTheme.SIDEBAR);
+        settingsButton.setForeground(Color.WHITE);
+        settingsButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        settingsButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+        settingsButton.setIcon(StaffUiTheme.icon(10, StaffUiTheme.SIDEBAR_TEXT, 19));
+        settingsButton.setHorizontalAlignment(SwingConstants.LEFT);
+        settingsButton.setIconTextGap(10);
+        settingsButton.setBorderPainted(false);
+        settingsButton.setMargin(new Insets(2,9,2,6));
+        settingsButton.addActionListener(e -> showPage(Page.SETTINGS));
+        navigation.put(Page.SETTINGS,settingsButton);
+        bottom.add(settingsButton);
+        bottom.add(Box.createVerticalStrut(4));
         bottom.add(themeButton);
         bottom.add(Box.createVerticalStrut(4));
         bottom.add(StaffUiTheme.label("Staff workspace",11,true,StaffUiTheme.SIDEBAR_TEXT));
@@ -197,17 +214,24 @@ public class StaffDashboard {
     private void bind(String key,String name,Runnable action){JRootPane root=window.getRootPane();root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key),name);root.getActionMap().put(name,new AbstractAction(){public void actionPerformed(java.awt.event.ActionEvent e){if(!busy())action.run();}});}
     private void globalSearch(){
         if(busy())return;
-        String term=JOptionPane.showInputDialog(window,"Search equipment, loans, students, charges and invoices:");if(term==null||term.isBlank())return;
-        JButton close=new JButton("Close");JDialog dialog=new JDialog(window,"Global search",true);JLabel info=new JLabel("Searching database…");
-        var model=new javax.swing.DefaultListModel<org.example.equipmentlending.repository.JdbcStaffRecordsRepository.RecordType>();
-        JList<org.example.equipmentlending.repository.JdbcStaffRecordsRepository.RecordType> list=new JList<>(model);
-        JButton open=new JButton("Open matching records");open.setEnabled(false);list.addListSelectionListener(e->open.setEnabled(list.getSelectedValue()!=null));
-        open.addActionListener(e->{var selected=list.getSelectedValue();if(selected==null)return;dialog.dispose();JPanel old=pages.remove(Page.RECORDS);if(old!=null)workspace.remove(old);StaffRecordsPanel records=new StaffRecordsPanel(this::openRecordAction);pages.put(Page.RECORDS,records);workspace.add(records,Page.RECORDS.name());current=Page.RECORDS;layout.show(workspace,Page.RECORDS.name());updateNavigation();workspace.revalidate();workspace.repaint();records.openSearch(selected,term);});
-        close.addActionListener(e->dialog.dispose());JPanel buttons=new JPanel(new FlowLayout(FlowLayout.RIGHT));buttons.add(close);buttons.add(open);JPanel body=new JPanel(new BorderLayout(8,8));body.setBorder(BorderFactory.createEmptyBorder(12,12,12,12));body.add(info,BorderLayout.NORTH);body.add(new JScrollPane(list),BorderLayout.CENTER);body.add(buttons,BorderLayout.SOUTH);dialog.setContentPane(body);dialog.setSize(470,300);dialog.setLocationRelativeTo(window);dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
-        new SwingWorker<java.util.List<org.example.equipmentlending.repository.JdbcStaffRecordsRepository.RecordType>,Void>(){
-            protected java.util.List<org.example.equipmentlending.repository.JdbcStaffRecordsRepository.RecordType> doInBackground()throws Exception{var repo=new org.example.equipmentlending.repository.JdbcStaffRecordsRepository();var matches=new java.util.ArrayList<org.example.equipmentlending.repository.JdbcStaffRecordsRepository.RecordType>();for(var type:org.example.equipmentlending.repository.JdbcStaffRecordsRepository.RecordType.values())if(!repo.find(type,term,"All statuses",0,1).rows().isEmpty())matches.add(type);return matches;}
-            protected void done(){if(!dialog.isDisplayable())return;try{var matches=get();for(var type:matches)model.addElement(type);info.setText(matches.isEmpty()?"No matching records.":"Select a matching category to view records.");if(!matches.isEmpty())list.setSelectedIndex(0);}catch(Exception ex){info.setText("Search failed. Check database connection.");}}
-        }.execute();dialog.setVisible(true);
+        JDialog dialog=new JDialog(window,"Global search",true);
+        StaffLiveSearch.<org.example.equipmentlending.repository.JdbcStaffRecordsRepository.RecordType>dialog(
+            dialog,"","Search equipment, loans, students, charges and invoices.","Open matching records",
+            term -> () -> {
+                var matches=new java.util.ArrayList<org.example.equipmentlending.repository.JdbcStaffRecordsRepository.RecordType>();
+                if(term.isBlank())return matches;
+                var repo=new org.example.equipmentlending.repository.JdbcStaffRecordsRepository();
+                for(var type:org.example.equipmentlending.repository.JdbcStaffRecordsRepository.RecordType.values())
+                    if(!repo.find(type,term,"All statuses",0,1).rows().isEmpty())matches.add(type);
+                return matches;
+            },(selected,term)->{
+                JComponent old=pages.remove(Page.RECORDS);if(old!=null)workspace.remove(old);
+                StaffRecordsPanel records=new StaffRecordsPanel(this::openRecordAction);
+                pages.put(Page.RECORDS,records);workspace.add(records,Page.RECORDS.name());
+                current=Page.RECORDS;layout.show(workspace,Page.RECORDS.name());updateNavigation();
+                workspace.revalidate();workspace.repaint();records.openSearch(selected,term);
+            });
+        dialog.setSize(570,340);dialog.setLocationRelativeTo(window);dialog.setVisible(true);
     }
     private JPanel overview() {
         JPanel root=new JPanel(new BorderLayout(0,8));
@@ -228,7 +252,7 @@ public class StaffDashboard {
         }
         statistics.add(tiles,BorderLayout.CENTER);content.add(statistics,BorderLayout.NORTH);
         JPanel modules=new JPanel(new GridLayout(3,2,8,8)); modules.setOpaque(false);
-        for(Page page:Page.values()) if(page!=Page.HOME && page!=Page.RECORDS && page!=Page.MANAGE) {
+        for(Page page:Page.values()) if(page!=Page.HOME && page!=Page.RECORDS && page!=Page.MANAGE && page!=Page.SETTINGS) {
             JButton card=StaffUiTheme.navigationCard(page.icon,page.category,page.title,page.description,()->showPage(page));modules.add(card);
         }
         content.add(modules,BorderLayout.CENTER);

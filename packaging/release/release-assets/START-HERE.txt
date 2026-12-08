@@ -1,8 +1,8 @@
-EQUIPMENT LENDING | Version 0.3.3 | 5 December 2026
+EQUIPMENT LENDING | Version 0.3.4 | 6 December 2026
 Windows release
 
 NEW INSTALLATION
-1. Run EquipmentLending-0.3.3.exe. Complete the Windows installer.
+1. Run EquipmentLending-0.3.4.exe. Complete the Windows installer.
 2. Launch Equipment Lending from Start or the desktop shortcut.
 3. Complete the first-launch database wizard. A local MySQL server may need
    installation and administrator approval. Internet access may be needed.
@@ -36,3 +36,16 @@ The installer is unsigned; verify its origin and SHA-256 checksum before use.
 Java is bundled; no separate Java, Maven or development tools are required.
 MySQL is a separate dependency. This academic application has no login/role
 management; restrict access to the workstation and database accordingly.
+
+EMAIL SETTINGS
+Open Settings from the application sidebar to edit your Gmail address
+or Google app password. Test authentication before saving.
+Passwords are encrypted using Windows DPAPI.
+
+LIVE SEARCH
+Search results refresh automatically while typing.
+Reopening a record selector starts a fresh search.
+
+INVOICES
+Invoices are delivered as formatted HTML emails with plain-text alternatives.
+If Gmail rejects your credentials, open Settings to correct them.

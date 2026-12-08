@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.3.4 - 2026-12-06
+
+### Added
+- Professional HTML invoice emails with plain-text alternatives.
+- Live search across record browsers and equipment, loan and member selectors.
+- Automatic clearing when starting a new record selection.
+- Integrated email settings with Gmail authentication testing.
+- Email authentication validation during initial setup.
+- Direct access to email settings after authentication failures.
+- Legacy invoice ID migration instructions.
+
+### Improved
+- Centered table headers and record values.
+- Search responsiveness and prevention of outdated search results.
+- Email configuration recovery and credential management.
+
+### Fixed
+- Invoice creation failures in legacy databases missing automatic invoice IDs.
+- Invalid email credentials can now be corrected from the application.
+
+### Security
+- Passwords remain protected using Windows DPAPI.
+- Email credentials are tested before saving.
+
+### Known limitations
+- Independent clean-machine installation remains unverified.
+- Database configuration editing is deferred.
+- Existing databases may require manual administrator-led migrations.
+
+
 ## 0.3.3 — 2026-12-05
 
 ### Changed

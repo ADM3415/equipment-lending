@@ -1,17 +1,17 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param([string]$ProjectRoot)
 if (-not $ProjectRoot) {
     $ProjectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 }
 $ErrorActionPreference = 'Stop'
-$version = '0.3.3'
+$version = '0.3.4'
 $root = (Resolve-Path -LiteralPath $ProjectRoot).Path
 $assets = Join-Path $PSScriptRoot 'release-assets'
 $installerName = "EquipmentLending-$version.exe"
 $installer = Join-Path $root "dist\windows-package\installer\$installerName"
 if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw "Installer missing: $installer" }
 if ((Get-Item -LiteralPath $installer).Length -lt 1MB) { throw 'Installer is unexpectedly small.' }
-$required = @('START-HERE.txt','UPGRADE-DATABASE.txt','RELEASE-NOTES.txt','003_auto_loan_ids.sql','Equipment_Lending_User_Manual.pdf','Equipment_Lending_Demo_CSV.zip')
+$required = @('START-HERE.txt','UPGRADE-DATABASE.txt','RELEASE-NOTES.txt','003_auto_loan_ids.sql','004_auto_invoice_ids.sql','Equipment_Lending_User_Manual.pdf','Equipment_Lending_Demo_CSV.zip')
 foreach ($name in $required) { if (!(Test-Path -LiteralPath (Join-Path $assets $name) -PathType Leaf)) { throw "Missing release asset: $name" } }
 $out = Join-Path $root 'dist\release'
 $folder = Join-Path $out "EquipmentLending-$version"
