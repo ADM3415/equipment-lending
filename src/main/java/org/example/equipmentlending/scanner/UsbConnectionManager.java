@@ -11,6 +11,7 @@ public final class UsbConnectionManager
         implements AutoCloseable {
 
     private static final String PHONE_PORT = "tcp:8765";
+    private static final int PC_PORT = 28765;
 
     private final String adbPath;
 
@@ -29,6 +30,7 @@ public final class UsbConnectionManager
     private boolean started;
 
     private volatile String connectedDevice;
+    private volatile String forwardingDevice;
     private String previousStatus = "";
 
     public UsbConnectionManager(
@@ -52,7 +54,7 @@ public final class UsbConnectionManager
         server = new ServerSocket();
 
         server.bind(new InetSocketAddress(
-            InetAddress.getByName("127.0.0.1"), 0
+            InetAddress.getByName("127.0.0.1"), PC_PORT
         ));
 
         started = true;
@@ -138,6 +140,7 @@ public final class UsbConnectionManager
                 );
             }
 
+            forwardingDevice = serial;
             connectedDevice = serial;
 
             status("USB forwarding ready: " + serial);
@@ -335,17 +338,18 @@ public final class UsbConnectionManager
 
         running = false;
 
-        monitor.shutdownNow();
+        monitor.shutdown();
 
         try {
             monitor.awaitTermination(
-                6, TimeUnit.SECONDS
+                25, TimeUnit.SECONDS
             );
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
 
-        String serial = connectedDevice;
+        String serial = forwardingDevice;
+        forwardingDevice = null;
         connectedDevice = null;
 
         if (serial != null && server != null) {
