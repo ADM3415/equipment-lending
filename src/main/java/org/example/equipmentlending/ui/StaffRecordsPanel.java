@@ -105,6 +105,7 @@ final class StaffRecordsPanel extends JPanel {
             @Override protected JdbcStaffRecordsRepository.Page doInBackground()throws Exception{return new JdbcStaffRecordsRepository().find(selected,term,filter,requested,limit);}
             @Override protected void done(){try{
                 var result=get();if(searchDirty)return;model.setDataVector(result.rows().toArray(String[][]::new),selected.columns());more=result.hasNext();
+                if(selected==RecordType.EQUIPMENT && term.matches("id:[0-9]+") && model.getRowCount()==1)table.setRowSelectionInterval(0,0);
                 for(int i=0;i<table.getColumnCount();i++)table.getColumnModel().getColumn(i).setPreferredWidth(i==0?100:155);
                 message.setText(result.rows().isEmpty()?"No matching records.":result.rows().size()+(result.rows().size()==1?" record":" records")+" on this page"+(more?" · more available":""));
             }catch(InterruptedException ex){Thread.currentThread().interrupt();message.setText("Loading interrupted.");}
@@ -113,7 +114,7 @@ final class StaffRecordsPanel extends JPanel {
         }.execute();
     }
     void focusSearch(){query.requestFocusInWindow();}
-    void openSearch(RecordType recordType,String term){if(loading)return;initialized=false;type.setSelectedItem(recordType);updateStatuses();query.setText(term);initialized=true;searchFirst();}
+    void openSearch(RecordType recordType,String term){initialized=false;type.setSelectedItem(recordType);updateStatuses();query.setText(term);initialized=true;searchFirst();}
     private static String csv(Object value){String text=String.valueOf(value);if(text.stripLeading().matches("(?s)^[=+@-].*")||text.startsWith("\t")||text.startsWith("\r"))text="'"+text;return "\""+text.replace("\"","\"\"")+"\"";}
     private void exportPage(){
         if(loading||searchDirty||model.getRowCount()==0)return;

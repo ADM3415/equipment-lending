@@ -43,6 +43,7 @@ public class StaffLoanReturnWindow {
 
         JTextField loanIdField = new JTextField();
         JComboBox<MemberType> returnerTypeBox = new JComboBox<>(MemberType.values());
+        contentPanel.putClientProperty("scanReturnerType", returnerTypeBox);
         JTextField returnerIdField = new JTextField();
         returnerTypeBox.addActionListener(e -> returnerIdField.setText(""));
         JTextField staffIdField = new JTextField();

@@ -31,6 +31,9 @@ public final class UsbConnectionManager
 
     private volatile String connectedDevice;
     private volatile String forwardingDevice;
+
+    private String setupSession;
+    private boolean setupReady;
     private String previousStatus = "";
 
     public UsbConnectionManager(
@@ -71,6 +74,101 @@ public final class UsbConnectionManager
         );
     }
 
+    private String deviceSession(String serial)
+        throws Exception {
+
+        String devices = adb("devices", "-l");
+
+        for (String line : devices.split("\\R")) {
+
+            String[] parts = line.trim().split("\\s+");
+
+            if (parts.length < 2 ||
+                !serial.equals(parts[0]) ||
+                !"device".equals(parts[1])) {
+                continue;
+            }
+
+            for (String part : parts) {
+
+                if (part.startsWith("transport_id:")) {
+                    return serial + ":" + part;
+                }
+            }
+
+            return serial;
+        }
+
+        throw new IOException(
+            "USB device disconnected."
+        );
+    }
+
+    private boolean prepareScanner(
+        String serial
+    ) throws Exception {
+
+        String session = deviceSession(serial);
+
+        if (session.equals(setupSession)) {
+            return setupReady;
+        }
+
+        setupSession = session;
+        setupReady = false;
+        connectedDevice = null;
+
+        try {
+
+            ScannerApkInstaller installer =
+                new ScannerApkInstaller(adbPath);
+
+            installer.ensureInstalled(
+                serial,
+                message -> {
+                    if (running) {
+                        status(message);
+                    }
+                }
+            );
+
+            if (!running) {
+                return false;
+            }
+
+            if (!session.equals(deviceSession(serial))) {
+                setupSession = null;
+                return false;
+            }
+
+            setupReady = true;
+
+            status("Scanner application ready");
+
+            return true;
+
+        } catch (InterruptedException ex) {
+
+            Thread.currentThread().interrupt();
+
+            setupSession = null;
+
+            return false;
+
+        } catch (Exception ex) {
+
+            if (running) {
+
+                status(
+                    "Scanner setup failed: " +
+                    ex.getMessage()
+                );
+            }
+
+            return false;
+        }
+    }
+
     private void checkConnection() {
 
         if (!running) {
@@ -88,7 +186,13 @@ public final class UsbConnectionManager
 
             if (!"device".equals(state)) {
                 connectedDevice = null;
+                setupSession = null;
+                setupReady = false;
                 status("Waiting for authorized Android device");
+                return;
+            }
+
+            if (!prepareScanner(serial) || !running) {
                 return;
             }
 
@@ -127,6 +231,12 @@ public final class UsbConnectionManager
                 return;
             }
 
+            if (!running) {
+                return;
+            }
+
+            forwardingDevice = serial;
+
             if (!correctMapping) {
 
                 connectedDevice = null;
@@ -141,6 +251,11 @@ public final class UsbConnectionManager
             }
 
             forwardingDevice = serial;
+
+            if (!running) {
+                return;
+            }
+
             connectedDevice = serial;
 
             status("USB forwarding ready: " + serial);
@@ -150,6 +265,8 @@ public final class UsbConnectionManager
             connectedDevice = null;
 
             if (running) {
+                setupSession = null;
+                setupReady = false;
                 status("Waiting for USB device: " +
                     e.getMessage());
             }
@@ -338,7 +455,7 @@ public final class UsbConnectionManager
 
         running = false;
 
-        monitor.shutdown();
+        monitor.shutdownNow();
 
         try {
             monitor.awaitTermination(

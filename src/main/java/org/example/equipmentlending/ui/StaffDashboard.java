@@ -49,6 +49,8 @@ public class StaffDashboard {
 
     private boolean closing;
 
+    private long scanSequence;
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             StaffUiTheme.install();
@@ -89,6 +91,7 @@ public class StaffDashboard {
         window.setSize(Math.min(1260, available.width), Math.min(800, available.height));
         window.setLocationRelativeTo(null);
         window.setVisible(true);
+        scannerPanel.setScanListener(this::routeScannerValue);
         scannerPanel.start();
     }
 
@@ -155,6 +158,100 @@ public class StaffDashboard {
         return sidebar;
     }
 
+    private boolean scanBlocked() {
+        return closing || busy() || java.util.Arrays.stream(Window.getWindows())
+            .anyMatch(w -> w.isVisible() && w instanceof Dialog d && d.isModal());
+    }
+
+    private record ScanResult(
+        org.example.equipmentlending.repository.EquipmentQrRepository.EquipmentLabel equipment,
+        java.util.List<org.example.equipmentlending.repository.EquipmentScanLookup.ActiveLoan> loans,
+        java.util.List<org.example.equipmentlending.repository.EquipmentScanLookup.Charge> charges) {}
+
+    private void routeScannerValue(String value) {
+        if (scanBlocked() || current==Page.SCANNER || current==Page.SETTINGS) return;
+        final long sequence=++scanSequence;
+        final Page page=current;
+        final JPanel target=pages.get(page);
+        if(target==null)return;
+        new SwingWorker<ScanResult,Void>() {
+            protected ScanResult doInBackground() throws Exception {
+                var equipment=new org.example.equipmentlending.repository.EquipmentQrRepository()
+                    .findByPayload(value).orElseThrow(()->new IllegalArgumentException("No equipment matches this QR identity."));
+                var loans=(page==Page.RETURN||page==Page.LOSS)?org.example.equipmentlending.repository.EquipmentScanLookup.activeLoans(equipment.id()):java.util.List.<org.example.equipmentlending.repository.EquipmentScanLookup.ActiveLoan>of();
+                var charges=(page==Page.PAYMENT||page==Page.INVOICES)?org.example.equipmentlending.repository.EquipmentScanLookup.charges(equipment.id(),page==Page.PAYMENT):java.util.List.<org.example.equipmentlending.repository.EquipmentScanLookup.Charge>of();
+                return new ScanResult(equipment,loans,charges);
+            }
+            protected void done(){
+                if(scanBlocked()||sequence!=scanSequence||current!=page||pages.get(page)!=target)return;
+                try{applyScan(page,target,get());}
+                catch(InterruptedException e){Thread.currentThread().interrupt();}
+                catch(Exception e){Throwable cause=e.getCause()==null?e:e.getCause();scanMessage(target,cause instanceof IllegalArgumentException?cause.getMessage():"Unable to resolve equipment QR. Check the database connection.");}
+            }
+        }.execute();
+    }
+
+    private void scanMessage(JPanel target,String message){
+        JOptionPane.showMessageDialog(target,message,"Equipment scan",JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private JTextField scanField(Container root,String label){
+        for(Component c:root.getComponents()){
+            if(c instanceof JTextField f && label.equals(f.getClientProperty("recordField")))return f;
+            if(c instanceof Container child){JTextField f=scanField(child,label);if(f!=null)return f;}
+        }
+        return null;
+    }
+
+    private boolean scanPrefill(JPanel target,String label,int id){
+        JTextField field=scanField(target,label);
+        if(field==null||!field.isEnabled()||!field.isEditable()){scanMessage(target,"The selected form is not ready.");return false;}
+        String next=Integer.toString(id),old=field.getText().trim();
+        if(!old.isEmpty()&&!old.equals(next)&&JOptionPane.showConfirmDialog(target,"Replace "+label+" "+old+" with "+next+"?","Confirm scan selection",JOptionPane.YES_NO_OPTION)!=JOptionPane.YES_OPTION)return false;
+        field.setText(next);return true;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void applyScan(Page page,JPanel target,ScanResult result){
+        var equipment=result.equipment();
+        String info=equipment.displayId()+" | "+equipment.name()+"\nType: "+equipment.type()+"\nStorage: "+equipment.location();
+        switch(page){
+            case HOME -> scanMessage(target,info);
+            case REGISTER -> {
+                Object handler=target.getClientProperty("equipmentScanHandler");
+                if(handler instanceof java.util.function.Consumer<?> consumer)
+                    ((java.util.function.Consumer<org.example.equipmentlending.repository.EquipmentQrRepository.EquipmentLabel>)consumer).accept(equipment);
+                else scanPrefill(target,"Item ID:",equipment.id());
+            }
+            case REPAIR -> {if(scanPrefill(target,"Item ID:",equipment.id()))scanMessage(target,info+"\nReview repair details before confirming.");}
+            case RETURN,LOSS -> {
+                if(result.loans().size()!=1){scanMessage(target,result.loans().isEmpty()?"No active loan for this equipment.":"Multiple active loans found. Resolve the database inconsistency before proceeding.");return;}
+                var loan=result.loans().get(0);
+                if(!scanPrefill(target,"Loan ID:",loan.id()))return;
+                if(page==Page.RETURN){
+                    JTextField returner=scanField(target,"Returner ID:");
+                    Object box=target.getClientProperty("scanReturnerType");
+                    if(returner!=null&&returner.isEnabled()&&box instanceof JComboBox<?> types&&types.isEnabled()){
+                        boolean empty=returner.getText().isBlank();
+                        if(empty||JOptionPane.showConfirmDialog(target,"Use the original student borrower #"+loan.studentId()+" as returner?","Returner selection",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION){
+                            types.setSelectedItem(org.example.equipmentlending.model.MemberType.STUDENT);
+                            returner.setText(Integer.toString(loan.studentId()));
+                        }
+                    }
+                }
+                scanMessage(target,info+"\nActive loan #"+loan.id()+"\nReview all details before confirming.");
+            }
+            case PAYMENT,INVOICES -> {
+                if(result.charges().isEmpty()){scanMessage(target,page==Page.PAYMENT?"No unpaid charges for this equipment.":"No charges for this equipment.");return;}
+                var selected=(org.example.equipmentlending.repository.EquipmentScanLookup.Charge)JOptionPane.showInputDialog(target,info+"\nSelect the charge to review:","Equipment charges",JOptionPane.PLAIN_MESSAGE,null,result.charges().toArray(),result.charges().get(0));
+                if(selected!=null)scanPrefill(target,"Charge ID:",selected.id());
+            }
+            case RECORDS -> ((StaffRecordsPanel)target).openSearch(org.example.equipmentlending.repository.JdbcStaffRecordsRepository.RecordType.EQUIPMENT,"id:"+equipment.id());
+            case MANAGE -> ((StaffManageRecordsPanel)target).openEquipment(equipment.id());
+            default -> { }
+        }
+    }
+
     private boolean busy() {
         JPanel page=pages.get(current);
         return page!=null && Boolean.TRUE.equals(page.getClientProperty(StaffUiTheme.BUSY));
@@ -173,6 +270,7 @@ public class StaffDashboard {
     }
 
     private void showPage(Page page) {
+        ++scanSequence;
         if(busy()) return;
         JPanel panel=pages.get(page);
         if(panel==null) {

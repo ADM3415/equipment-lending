@@ -40,6 +40,15 @@ public final class StaffScannerPanel extends JPanel {
     private long generation;
     private int received;
 
+    private java.util.function.Consumer<String> scanListener =
+        value -> {};
+
+    public void setScanListener(
+        java.util.function.Consumer<String> listener
+    ) {
+        scanListener = java.util.Objects.requireNonNull(listener);
+    }
+
     public StaffScannerPanel() {
 
         super(new BorderLayout(0, 12));
@@ -322,6 +331,20 @@ public final class StaffScannerPanel extends JPanel {
             status.setText("USB forwarding ready");
             status.setForeground(new Color(0x059669));
 
+        } else if (message.startsWith("Scanner setup failed")) {
+
+            status.setText("Scanner setup failed - Stop/Start to retry");
+            status.setForeground(new Color(0xDC2626));
+
+        } else if (
+            message.startsWith("Installing") ||
+            message.startsWith("Updating") ||
+            message.startsWith("Checking")
+        ) {
+
+            status.setText(message);
+            status.setForeground(new Color(0xD97706));
+
         } else if (message.startsWith("Restoring")) {
 
             status.setText("Reconnecting automatically...");
@@ -354,6 +377,8 @@ public final class StaffScannerPanel extends JPanel {
         lastScan.setText(value);
 
         scanCount.setText(Integer.toString(received));
+
+        scanListener.accept(value);
 
         lastTime.setText(
             LocalTime.now().format(

@@ -45,6 +45,12 @@ public final class StaffManageRecordsPanel extends JPanel {
         kind.addActionListener(e->{offset=0;load();});refresh.addActionListener(e->{offset=0;load();});search.addActionListener(e->{offset=0;load();});prev.addActionListener(e->{offset=Math.max(0,offset-PAGE);load();});next.addActionListener(e->{offset+=PAGE;load();});add.addActionListener(e->form(null));edit.addActionListener(e->{int i=table.getSelectedRow();if(i>=0)form(rows.get(table.convertRowIndexToModel(i)));});viewQr.addActionListener(e->showEquipmentQr());csv.addActionListener(e->importFile());template.addActionListener(e->saveTemplate());table.getSelectionModel().addListSelectionListener(e->controls());
         liveTimer=StaffLiveSearch.debounce(search,()->{searchDirty=true;table.clearSelection();controls();},()->{if(isShowing()){offset=0;load();}});controls();
     }
+    void openEquipment(int id){
+        if(busy)return;
+        search.setText("id:"+id);
+        kind.setSelectedItem(Kind.EQUIPMENT);
+        offset=0;load();
+    }
     public void onShown(){if(!busy){offset=0;load();}}
     private Kind current(){return (Kind)kind.getSelectedItem();}
     private void controls(){boolean ready=!busy&&!reading&&!searchDirty;kind.setEnabled(!busy&&!reading);search.setEnabled(!busy);refresh.setEnabled(!busy&&!reading);add.setEnabled(ready);edit.setEnabled(ready&&table.getSelectedRow()>=0);csv.setEnabled(ready);template.setEnabled(ready);viewQr.setVisible(current()==Kind.EQUIPMENT);viewQr.setEnabled(ready&&current()==Kind.EQUIPMENT&&table.getSelectedRow()>=0);prev.setEnabled(ready&&offset>0);next.setEnabled(ready&&hasNext);}
@@ -61,6 +67,7 @@ public final class StaffManageRecordsPanel extends JPanel {
                 var result=get();if(searchDirty)return;
                 hasNext=result.size()>PAGE;rows=result.subList(0,Math.min(result.size(),PAGE));
                 for(Entry e:rows)model.addRow(k==Kind.STAFF||k==Kind.TEACHERS?new Object[]{e.id(),e.name()}:new Object[]{e.id(),e.name(),e.detail(),e.extra()});
+                if(k==Kind.EQUIPMENT && term.matches("id:[0-9]+") && rows.size()==1)table.setRowSelectionInterval(0,0);
                 status.setText("Page "+(start/PAGE+1)+" - "+rows.size()+" records");
             }catch(Exception ex){status.setText("Search failed. Check database connection and retry.");}
             finally{reading=false;controls();if(searchPending)load();}}

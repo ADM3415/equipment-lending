@@ -138,6 +138,71 @@ public class StaffLoanRegistrationWindow {
         buttonPanel.add(registerButton);
         contentPanel.add(buttonPanel, BorderLayout.SOUTH);
 
+        contentPanel.putClientProperty(
+            "equipmentScanHandler",
+            (java.util.function.Consumer<
+                org.example.equipmentlending.repository.EquipmentQrRepository.EquipmentLabel
+            >) equipment -> {
+
+                if (!registerButton.isEnabled() ||
+                    !itemIdField.isEnabled()) {
+
+                    return;
+                }
+
+                String newId =
+                    Integer.toString(equipment.id());
+
+                String previousId =
+                    itemIdField.getText().trim();
+
+                if (!previousId.isEmpty() &&
+                    !previousId.equals(newId)) {
+
+                    int answer = JOptionPane.showConfirmDialog(
+                        contentPanel,
+                        "Replace equipment ID " + previousId +
+                        " with " + newId + "?",
+                        "Replace selected equipment",
+                        JOptionPane.YES_NO_OPTION
+                    );
+
+                    if (answer != JOptionPane.YES_OPTION) {
+                        return;
+                    }
+                }
+
+                itemIdField.setText(newId);
+
+                StaffUiTheme.feedback(
+                    resultArea,
+                    StaffUiTheme.Feedback.INFO,
+                    "Equipment identified by QR scan.\n\n" +
+                    "Equipment ID: " + equipment.displayId() + "\n" +
+                    "Name: " + equipment.name() + "\n" +
+                    "Type: " + equipment.type() + "\n" +
+                    "Storage: " + equipment.location() + "\n\n" +
+                    "Review the loan details before registering."
+                );
+
+                if (studentIdField.getText().isBlank()) {
+                    studentIdField.requestFocusInWindow();
+                } else {
+                    staffIdField.requestFocusInWindow();
+                }
+            }
+        );
+
+        contentPanel.putClientProperty(
+            "equipmentScanError",
+            (java.util.function.Consumer<String>) message ->
+                StaffUiTheme.feedback(
+                    resultArea,
+                    StaffUiTheme.Feedback.WARNING,
+                    message
+                )
+        );
+
         return StaffUiTheme.decorateWorkflow(contentPanel, registerButton, "LOANS", "Register a loan",
                 "Enter the student, item, staff and borrowing date. The loan ID is generated automatically.");
     }

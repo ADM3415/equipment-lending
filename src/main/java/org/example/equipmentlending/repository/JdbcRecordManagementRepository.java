@@ -23,7 +23,9 @@ public final class JdbcRecordManagementRepository {
     public List<Entry> list(Kind k,String search,int offset,int limit)throws SQLException{
         String sql=k==Kind.EQUIPMENT?"SELECT id,name,type,storage_location FROM items WHERE CAST(id AS CHAR) LIKE ? OR name LIKE ? ORDER BY id LIMIT ? OFFSET ?":
             "SELECT t.id,m.full_name,"+(k==Kind.STUDENTS?"t.university_email,IF(t.active=1,'true','false')":"'', ''")+" FROM "+k.table()+" t JOIN members m ON m.id=t.member_id WHERE CAST(t.id AS CHAR) LIKE ? OR m.full_name LIKE ? ORDER BY t.id LIMIT ? OFFSET ?";
-        try(Connection c=open();PreparedStatement p=c.prepareStatement(sql)){p.setString(1,"%"+search+"%");p.setString(2,"%"+search+"%");p.setInt(3,limit);p.setInt(4,offset);try(ResultSet r=p.executeQuery()){List<Entry> out=new ArrayList<>();while(r.next())out.add(new Entry(r.getInt(1),r.getString(2),r.getString(3),r.getString(4)));return out;}}
+        boolean exact=k==Kind.EQUIPMENT && search.matches("id:[0-9]+");
+        if(exact)sql="SELECT id,name,type,storage_location FROM items WHERE id=? ORDER BY id LIMIT ? OFFSET ?";
+        try(Connection c=open();PreparedStatement p=c.prepareStatement(sql)){int n=1;if(exact)p.setString(n++,search.substring(3));else{p.setString(n++,"%"+search+"%");p.setString(n++,"%"+search+"%");}p.setInt(n++,limit);p.setInt(n,offset);try(ResultSet r=p.executeQuery()){List<Entry> out=new ArrayList<>();while(r.next())out.add(new Entry(r.getInt(1),r.getString(2),r.getString(3),r.getString(4)));return out;}}
     }
     private static Entry validate(Kind k,Entry e){String n=e.name().trim(),d=e.detail().trim(),x=e.extra().trim();if(e.id()<=0||n.isEmpty()||n.length()>150)throw new IllegalArgumentException("Use a positive ID and a name of 1–150 characters.");
         if(k==Kind.STUDENTS && (d.length()>254||!d.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")||!Set.of("true","false").contains(x)))throw new IllegalArgumentException("Enter a valid email and true/false active status.");
