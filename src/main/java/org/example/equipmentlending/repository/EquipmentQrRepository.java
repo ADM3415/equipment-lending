@@ -38,6 +38,19 @@ public final class EquipmentQrRepository {
         return find("qr_token", token);
     }
 
+    public java.util.List<EquipmentLabel> listLabels() throws SQLException {
+        var result = new java.util.ArrayList<EquipmentLabel>();
+        try (Connection c = new ConnectionFactory().openConnection();
+             PreparedStatement p = c.prepareStatement(
+                 "SELECT id, name, type, storage_location, qr_token FROM items ORDER BY id");
+             ResultSet rs = p.executeQuery()) {
+            while (rs.next()) result.add(new EquipmentLabel(rs.getInt("id"),
+                rs.getString("name"), rs.getString("type"),
+                rs.getString("storage_location"), rs.getString("qr_token")));
+        }
+        return java.util.List.copyOf(result);
+    }
+
     private Optional<EquipmentLabel> find(
         String column, Object value
     ) throws SQLException {
