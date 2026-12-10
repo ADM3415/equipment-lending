@@ -1,6 +1,12 @@
 package org.example.equipmentlending.scanner;
 
 import android.Manifest;
+import android.app.AlertDialog;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothManager;
+import android.os.Build;
+import java.util.ArrayList;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -44,6 +50,16 @@ public class MainActivity extends ComponentActivity {
 
     private Button nextButton;
     private Button flashButton;
+    private Button connectionButton;
+
+    private final BluetoothTransport bluetoothTransport =
+        new BluetoothTransport();
+
+    private boolean bluetoothMode = false;
+    private boolean choosingConnection = false;
+
+    private String computerAddress = "";
+    private String computerName = "";
 
     private Camera camera;
     private ImageAnalysis analysis;
@@ -147,6 +163,25 @@ public class MainActivity extends ComponentActivity {
 
         root.addView(title);
         root.addView(subtitle);
+
+        bluetoothMode = getPreferences(MODE_PRIVATE)
+            .getBoolean("bluetoothMode", false);
+
+        computerAddress = getPreferences(MODE_PRIVATE)
+            .getString("computerAddress", "");
+
+        computerName = getPreferences(MODE_PRIVATE)
+            .getString("computerName", "");
+
+        connectionButton = new Button(this);
+
+        updateConnectionButton();
+
+        connectionButton.setOnClickListener(
+            view -> chooseConnection()
+        );
+
+        root.addView(connectionButton);
         root.addView(status);
 
         root.addView(
@@ -193,6 +228,187 @@ public class MainActivity extends ComponentActivity {
         }
     }
 
+    private void updateConnectionButton() {
+
+        connectionButton.setText(
+            bluetoothMode
+                ? "BLUETOOTH - " +
+                    (computerName.isEmpty()
+                        ? "SELECT COMPUTER"
+                        : computerName)
+                : "USB - CHANGE CONNECTION"
+        );
+    }
+
+    private void saveConnection() {
+
+        getPreferences(MODE_PRIVATE)
+            .edit()
+            .putBoolean("bluetoothMode", bluetoothMode)
+            .putString("computerAddress", computerAddress)
+            .putString("computerName", computerName)
+            .apply();
+
+        updateConnectionButton();
+    }
+
+    private void chooseConnection() {
+
+        if (sending || choosingConnection) return;
+
+        choosingConnection = true;
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+            .setTitle("Connection method")
+            .setItems(
+                new String[]{"USB cable", "Bluetooth"},
+                (d, index) -> {
+
+                    if (index == 0) {
+                        bluetoothMode = false;
+                        saveConnection();
+
+                        status.setText("USB selected");
+                        status.setTextColor(Color.WHITE);
+                    } else {
+                        selectBluetoothComputer();
+                    }
+                }
+            )
+            .setNegativeButton("Cancel", null)
+            .create();
+
+        dialog.setOnDismissListener(d -> {
+            choosingConnection = false;
+        });
+
+        dialog.show();
+    }
+
+    private boolean hasBluetoothPermission() {
+
+        return Build.VERSION.SDK_INT < 31 ||
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.BLUETOOTH_CONNECT
+            ) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private BluetoothAdapter bluetoothAdapter() {
+
+        BluetoothManager manager =
+            getSystemService(BluetoothManager.class);
+
+        return manager == null
+            ? null
+            : manager.getAdapter();
+    }
+
+    private void selectBluetoothComputer() {
+
+        if (!hasBluetoothPermission()) {
+
+            armed = false;
+            nextButton.setEnabled(true);
+
+            requestPermissions(
+                new String[]{
+                    Manifest.permission.BLUETOOTH_CONNECT
+                },
+                101
+            );
+
+            return;
+        }
+
+        BluetoothAdapter adapter = bluetoothAdapter();
+
+        if (adapter == null || !adapter.isEnabled()) {
+
+            status.setText("Enable Bluetooth first.");
+            status.setTextColor(RED);
+            return;
+        }
+
+        ArrayList<BluetoothDevice> devices =
+            new ArrayList<>(adapter.getBondedDevices());
+
+        if (devices.isEmpty()) {
+
+            status.setText("Pair your computer in Android settings.");
+            status.setTextColor(RED);
+            return;
+        }
+
+        String[] names = new String[devices.size()];
+
+        for (int i = 0; i < devices.size(); i++) {
+
+            BluetoothDevice device = devices.get(i);
+
+            names[i] = device.getName() +
+                " - " + device.getAddress();
+        }
+
+        armed = false;
+        nextButton.setEnabled(true);
+
+        new AlertDialog.Builder(this)
+            .setTitle("Select paired computer")
+            .setItems(names, (dialog, index) -> {
+
+                BluetoothDevice device = devices.get(index);
+
+                computerAddress = device.getAddress();
+                computerName = device.getName();
+
+                if (computerName == null) {
+                    computerName = computerAddress;
+                }
+
+                bluetoothMode = true;
+
+                saveConnection();
+
+                status.setText(
+                    "Bluetooth selected. Press NEXT SCAN."
+                );
+
+                status.setTextColor(TEAL);
+            })
+            .setNegativeButton("Cancel", null)
+            .show();
+    }
+
+    private BluetoothDevice selectedBluetoothComputer()
+        throws java.io.IOException {
+
+        if (!hasBluetoothPermission()) {
+            throw new java.io.IOException(
+                "Nearby Devices permission required."
+            );
+        }
+
+        BluetoothAdapter adapter = bluetoothAdapter();
+
+        if (adapter == null || !adapter.isEnabled()) {
+            throw new java.io.IOException(
+                "Bluetooth is disabled."
+            );
+        }
+
+        for (BluetoothDevice device : adapter.getBondedDevices()) {
+
+            if (device.getAddress().equals(computerAddress)) {
+                return device;
+            }
+        }
+
+        throw new java.io.IOException(
+            "Select a paired computer."
+        );
+    }
+
     private int dp(int value) {
         return Math.round(
             value * getResources().getDisplayMetrics().density
@@ -221,6 +437,27 @@ public class MainActivity extends ComponentActivity {
         super.onRequestPermissionsResult(
             requestCode, permissions, grantResults
         );
+
+        if (requestCode == 101) {
+
+            if (grantResults.length > 0 &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+
+                selectBluetoothComputer();
+
+            } else {
+
+                status.setText(
+                    "Nearby Devices permission denied."
+                );
+
+                status.setTextColor(RED);
+            }
+
+            return;
+        }
+
+        if (requestCode != 100) return;
 
         if (requestCode == 100 &&
             grantResults.length > 0 &&
@@ -291,7 +528,7 @@ public class MainActivity extends ComponentActivity {
     @androidx.camera.core.ExperimentalGetImage
     private void analyzeFrame(ImageProxy frame) {
 
-        if (destroyed || !armed || sending ||
+        if (destroyed || !armed || sending || choosingConnection ||
             analyzing || frame.getImage() == null) {
 
             frame.close();
@@ -310,7 +547,7 @@ public class MainActivity extends ComponentActivity {
 
                 .addOnSuccessListener(results -> {
 
-                    if (destroyed || !armed || sending) {
+                    if (destroyed || !armed || sending || choosingConnection) {
                         return;
                     }
 
@@ -363,8 +600,16 @@ public class MainActivity extends ComponentActivity {
         sending = true;
 
         nextButton.setEnabled(false);
+        connectionButton.setEnabled(false);
 
-        status.setText("Sending to computer...");
+        final boolean useBluetooth = bluetoothMode;
+
+        status.setText(
+            useBluetooth
+                ? "Sending via Bluetooth..."
+                : "Sending via USB..."
+        );
+
         status.setTextColor(Color.WHITE);
 
         lastScan.setText(identifier);
@@ -374,42 +619,30 @@ public class MainActivity extends ComponentActivity {
             boolean success = false;
             String result;
 
-            try (Socket socket = new Socket()) {
+            try {
 
-                socket.connect(
-                    new InetSocketAddress("127.0.0.1", 8765),
-                    3000
-                );
+                if (useBluetooth) {
 
-                socket.setSoTimeout(5000);
+                    success = bluetoothTransport.send(
+                        selectedBluetoothComputer(),
+                        identifier
+                    );
 
-                PrintWriter writer = new PrintWriter(
-                    new java.io.OutputStreamWriter(
-                        socket.getOutputStream(),
-                        StandardCharsets.UTF_8
-                    ),
-                    true
-                );
+                } else {
 
-                BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(
-                        socket.getInputStream(),
-                        StandardCharsets.UTF_8
-                    )
-                );
-
-                writer.println(identifier);
-
-                String response = reader.readLine();
-
-                success = "OK".equals(response);
+                    success = sendUsb(identifier);
+                }
 
                 result = success
                     ? "Received by PC - scan complete"
                     : "PC acknowledgement not received";
 
             } catch (Exception e) {
-                result = "Connection failed";
+
+                result = "Connection failed: " +
+                    (e.getMessage() == null
+                        ? e.getClass().getSimpleName()
+                        : e.getMessage());
             }
 
             final boolean delivered = success;
@@ -417,9 +650,7 @@ public class MainActivity extends ComponentActivity {
 
             runOnUiThread(() -> {
 
-                if (destroyed) {
-                    return;
-                }
+                if (destroyed) return;
 
                 sending = false;
 
@@ -429,16 +660,52 @@ public class MainActivity extends ComponentActivity {
                     delivered ? TEAL : RED
                 );
 
+                connectionButton.setEnabled(true);
                 nextButton.setEnabled(true);
             });
 
         }).start();
     }
 
+    private boolean sendUsb(String identifier)
+        throws java.io.IOException {
+
+        try (Socket socket = new Socket()) {
+
+            socket.connect(
+                new InetSocketAddress("127.0.0.1", 8765),
+                3000
+            );
+
+            socket.setSoTimeout(5000);
+
+            java.io.OutputStream output =
+                socket.getOutputStream();
+
+            output.write(
+                (identifier + "\n")
+                    .getBytes(StandardCharsets.UTF_8)
+            );
+
+            output.flush();
+
+            BufferedReader reader = new BufferedReader(
+                new InputStreamReader(
+                    socket.getInputStream(),
+                    StandardCharsets.UTF_8
+                )
+            );
+
+            return "OK".equals(reader.readLine());
+        }
+    }
+
     @Override
     protected void onDestroy() {
 
         destroyed = true;
+
+        bluetoothTransport.close();
 
         if (analysis != null) {
             analysis.clearAnalyzer();

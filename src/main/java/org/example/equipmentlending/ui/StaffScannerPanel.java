@@ -1,6 +1,9 @@
 package org.example.equipmentlending.ui;
 
 import org.example.equipmentlending.scanner.UsbConnectionManager;
+import org.example.equipmentlending.scanner.BluetoothConnectionManager;
+import com.fazecast.jSerialComm.SerialPort;
+import java.util.prefs.Preferences;
 
 import javax.swing.*;
 import java.awt.*;
@@ -17,15 +20,30 @@ public final class StaffScannerPanel extends JPanel {
     private final JLabel lastTime = new JLabel("-");
 
     private final JButton startButton =
-        new JButton("Start scanner");
+        new JButton("Start USB");
 
     private final JButton stopButton =
-        new JButton("Stop scanner");
+        new JButton("Stop USB");
 
     private final ExecutorService lifecycle =
         Executors.newSingleThreadExecutor();
 
     private UsbConnectionManager manager;
+
+    private final ExecutorService bluetoothLifecycle =
+        Executors.newSingleThreadExecutor();
+    private final Preferences bluetoothPreferences =
+        Preferences.userNodeForPackage(StaffScannerPanel.class);
+    private final JLabel bluetoothStatus = new JLabel("Bluetooth stopped");
+    private final JLabel lastTransport = new JLabel("-");
+    private final JComboBox<String> bluetoothPort = new JComboBox<>();
+    private final JButton bluetoothStart = new JButton("Start Bluetooth");
+    private final JButton bluetoothStop = new JButton("Stop Bluetooth");
+    private final JButton bluetoothRefresh = new JButton("Refresh ports");
+    private BluetoothConnectionManager bluetoothManager;
+    private boolean bluetoothActive, bluetoothTransition, bluetoothRefreshing;
+    private long bluetoothGeneration;
+    private final Timer bluetoothRetry = new Timer(3000, e -> retryBluetooth());
 
     private final JButton openAppButton =
         new JButton("Open scanner app");
@@ -123,7 +141,7 @@ public final class StaffScannerPanel extends JPanel {
         scans.add(lastScan, BorderLayout.CENTER);
 
         JPanel details = new JPanel(
-            new GridLayout(2, 2, 8, 8)
+            new GridLayout(3, 2, 8, 8)
         );
 
         details.add(new JLabel("Scans received"));
@@ -131,6 +149,8 @@ public final class StaffScannerPanel extends JPanel {
 
         details.add(new JLabel("Last scan time"));
         details.add(lastTime);
+        details.add(new JLabel("Transport"));
+        details.add(lastTransport);
 
         scans.add(details, BorderLayout.SOUTH);
 
@@ -150,10 +170,15 @@ public final class StaffScannerPanel extends JPanel {
             "4. Open Equipment Lending Scanner.<br>" +
             "5. Scan a QR code.<br><br>" +
             "USB forwarding is restored automatically " +
-            "after reconnecting the cable.</html>"
+            "after reconnecting the cable.<br><br>" +
+            "<b>Bluetooth:</b> Pair the phone in Windows, select its incoming " +
+            "Bluetooth COM port above, start Bluetooth, then select this PC " +
+            "in the Android scanner. USB debugging is not needed for wireless scans.</html>"
         ));
 
         body.add(connection);
+        body.add(Box.createVerticalStrut(12));
+        body.add(createBluetoothCard());
         body.add(Box.createVerticalStrut(12));
         body.add(scans);
         body.add(Box.createVerticalStrut(12));
@@ -170,11 +195,14 @@ public final class StaffScannerPanel extends JPanel {
         stopButton.addActionListener(e -> stop());
         openAppButton.addActionListener(e -> openScannerApp());
 
+        bluetoothRetry.setRepeats(true);
+        refreshBluetoothPorts();
         updateControls();
     }
 
     private void updateControls() {
 
+        updateBluetoothControls();
         openAppButton.setEnabled(
             !closed && active && !transitioning &&
             usbReady && !launchingApp
@@ -236,7 +264,7 @@ public final class StaffScannerPanel extends JPanel {
                             if (!closed && active &&
                                 generation == session) {
 
-                                receiveScan(value);
+                                receiveScan(value, "USB");
                             }
                         }
                     )
@@ -367,7 +395,7 @@ public final class StaffScannerPanel extends JPanel {
         }
     }
 
-    private void receiveScan(String value) {
+    private void receiveScan(String value, String transport) {
 
         received++;
 
@@ -378,13 +406,169 @@ public final class StaffScannerPanel extends JPanel {
 
         scanCount.setText(Integer.toString(received));
 
-        scanListener.accept(value);
+        lastTransport.setText(transport);
 
         lastTime.setText(
             LocalTime.now().format(
                 DateTimeFormatter.ofPattern("HH:mm:ss")
             )
         );
+        scanListener.accept(value);
+    }
+
+    private JPanel createBluetoothCard() {
+        JPanel card = new JPanel(new BorderLayout(0, 12));
+        card.setBorder(StaffUiTheme.cardBorder(16));
+        card.add(new JLabel("BLUETOOTH CONNECTION"), BorderLayout.NORTH);
+        bluetoothStatus.setFont(bluetoothStatus.getFont().deriveFont(Font.BOLD, 17f));
+        bluetoothStatus.putClientProperty("html.disable", true);
+        card.add(bluetoothStatus, BorderLayout.CENTER);
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        bluetoothPort.setPrototypeDisplayValue("COM000");
+        controls.add(new JLabel("Incoming port:"));
+        controls.add(bluetoothPort);
+        controls.add(bluetoothRefresh);
+        controls.add(bluetoothStart);
+        controls.add(bluetoothStop);
+        card.add(controls, BorderLayout.SOUTH);
+        bluetoothRefresh.addActionListener(e -> refreshBluetoothPorts());
+        bluetoothStart.addActionListener(e -> startBluetooth());
+        bluetoothStop.addActionListener(e -> stopBluetooth());
+        return card;
+    }
+
+    private void updateBluetoothControls() {
+        bluetoothPort.setEnabled(!closed && !bluetoothActive && !bluetoothTransition && !bluetoothRefreshing);
+        bluetoothRefresh.setEnabled(bluetoothPort.isEnabled());
+        bluetoothStart.setEnabled(bluetoothPort.isEnabled() && bluetoothPort.getSelectedItem() != null);
+        bluetoothStop.setEnabled(!closed && bluetoothActive);
+    }
+
+    private void refreshBluetoothPorts() {
+        if (closed || bluetoothActive || bluetoothTransition || bluetoothRefreshing) return;
+        bluetoothRefreshing = true;
+        String selected = (String) bluetoothPort.getSelectedItem();
+        String preferred = selected != null ? selected : bluetoothPreferences.get("bluetoothPort", "");
+        updateBluetoothControls();
+        bluetoothLifecycle.submit(() -> {
+            String[] ports;
+            try {
+                ports = java.util.Arrays.stream(SerialPort.getCommPorts())
+                    .map(SerialPort::getSystemPortName)
+                    .filter(name -> name.matches("(?i)COM[1-9][0-9]*"))
+                    .distinct().sorted().toArray(String[]::new);
+            } catch (Exception | LinkageError ex) {
+                ports = new String[0];
+            }
+            final String[] found = ports;
+            SwingUtilities.invokeLater(() -> {
+                if (closed) return;
+                bluetoothRefreshing = false;
+                bluetoothPort.setModel(new DefaultComboBoxModel<>(found));
+                bluetoothPort.setSelectedIndex(-1);
+                for (String name : found) {
+                    if (name.equalsIgnoreCase(preferred)) bluetoothPort.setSelectedItem(name);
+                }
+                bluetoothStatus.setText(found.length == 0 ? "No serial ports found" : "Select the incoming Bluetooth COM port");
+                updateBluetoothControls();
+            });
+        });
+    }
+
+    private void startBluetooth() {
+        if (closed || bluetoothActive || bluetoothTransition || bluetoothRefreshing) return;
+        String name = (String) bluetoothPort.getSelectedItem();
+        if (name == null) return;
+        bluetoothPreferences.put("bluetoothPort", name);
+        bluetoothActive = true;
+        bluetoothRetry.start();
+        openBluetooth(name);
+    }
+
+    private void retryBluetooth() {
+        if (closed || !bluetoothActive || bluetoothTransition) return;
+        // The manager is accessed only by the lifecycle worker.
+        String name = (String) bluetoothPort.getSelectedItem();
+        if (name != null) openBluetooth(name);
+    }
+
+    private void openBluetooth(String name) {
+        bluetoothTransition = true;
+        updateBluetoothControls();
+        final long session = bluetoothGeneration;
+        bluetoothLifecycle.submit(() -> {
+            try {
+                if (bluetoothManager != null && bluetoothManager.isListening()) return;
+                closeBluetoothManager();
+                SwingUtilities.invokeLater(() -> {
+                    if (validBluetoothSession(session)) setBluetoothStatus("Opening " + name + "...", false);
+                });
+                BluetoothConnectionManager candidate = new BluetoothConnectionManager(name,
+                    message -> SwingUtilities.invokeLater(() -> {
+                        if (validBluetoothSession(session)) {
+                            boolean ready = message.startsWith("Bluetooth receiver ready") || message.startsWith("Bluetooth scan received");
+                            setBluetoothStatus(message, ready);
+                        }
+                    }),
+                    value -> SwingUtilities.invokeLater(() -> {
+                        if (validBluetoothSession(session)) receiveScan(value, "Bluetooth");
+                    }));
+                bluetoothManager = candidate;
+                candidate.start();
+            } catch (Exception | LinkageError ex) {
+                closeBluetoothManager();
+                SwingUtilities.invokeLater(() -> {
+                    if (validBluetoothSession(session)) setBluetoothStatus("Bluetooth unavailable - retrying: " + ex.getMessage(), false);
+                });
+            } finally {
+                SwingUtilities.invokeLater(() -> {
+                    if (validBluetoothSession(session)) {
+                        bluetoothTransition = false;
+                        updateBluetoothControls();
+                    }
+                });
+            }
+        });
+    }
+
+    private boolean validBluetoothSession(long session) {
+        return !closed && bluetoothActive && bluetoothGeneration == session;
+    }
+
+    private void setBluetoothStatus(String message, boolean ready) {
+        bluetoothStatus.setText(message);
+        bluetoothStatus.setToolTipText(message);
+        bluetoothStatus.setForeground(new Color(ready ? 0x059669 : 0xD97706));
+    }
+
+    private void stopBluetooth() {
+        if (closed || !bluetoothActive) return;
+        bluetoothActive = false;
+        bluetoothRetry.stop();
+        ++bluetoothGeneration;
+        bluetoothTransition = true;
+        setBluetoothStatus("Stopping Bluetooth...", false);
+        updateBluetoothControls();
+        bluetoothLifecycle.submit(() -> {
+            try { closeBluetoothManager(); }
+            finally {
+                SwingUtilities.invokeLater(() -> {
+                    if (closed) return;
+                    bluetoothTransition = false;
+                    bluetoothStatus.setText("Bluetooth stopped");
+                    bluetoothStatus.setForeground(new Color(0x64748B));
+                    updateBluetoothControls();
+                });
+            }
+        });
+    }
+
+    private void closeBluetoothManager() {
+        if (bluetoothManager != null) {
+            BluetoothConnectionManager old = bluetoothManager;
+            bluetoothManager = null;
+            old.close();
+        }
     }
 
     private void openScannerApp() {
@@ -464,20 +648,27 @@ public final class StaffScannerPanel extends JPanel {
         }
 
         closed = true;
+        bluetoothActive = false;
+        bluetoothRetry.stop();
+        ++bluetoothGeneration;
         active = false;
 
         ++generation;
 
         updateControls();
 
+        java.util.concurrent.atomic.AtomicInteger remaining =
+            new java.util.concurrent.atomic.AtomicInteger(2);
+        Runnable completed = () -> {
+            if (remaining.decrementAndGet() == 0) SwingUtilities.invokeLater(finished);
+        };
+        bluetoothLifecycle.submit(() -> {
+            try { closeBluetoothManager(); }
+            finally { bluetoothLifecycle.shutdown(); completed.run(); }
+        });
         lifecycle.submit(() -> {
-
-            try {
-                closeManager();
-            } finally {
-                lifecycle.shutdown();
-                SwingUtilities.invokeLater(finished);
-            }
+            try { closeManager(); }
+            finally { lifecycle.shutdown(); completed.run(); }
         });
     }
 }
