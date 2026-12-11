@@ -1,6 +1,6 @@
-EQUIPMENT LENDING | Existing database upgrade to 0.3.4
+EQUIPMENT LENDING | Existing database upgrade to 0.4.0
 
-Fresh databases created by the 0.3.4 wizard need no migration. The installer
+Fresh databases created by the 0.4.0 wizard need no migration. The installer
 DOES NOT automatically migrate existing databases. A MySQL administrator
 must perform the following once for each old database.
 
@@ -19,7 +19,7 @@ must perform the following once for each old database.
    Do not continue until the failure is understood.
 7. Verify auto_increment, no orphan charges, unchanged loan count/IDs,
    and foreign_key_checks restored to its original value (normally 1).
-8. Launch 0.3.4 and verify loan registration using appropriate test records.
+8. After all required migrations, launch 0.4.0 and verify loan registration using appropriate test records.
 
 Never run the original schema.sql on an existing database: it contains DROP
 TABLE statements. The migration does not intentionally delete or renumber
@@ -40,3 +40,16 @@ Some older databases may not automatically generate invoice IDs.
 
 The ALTER statement is intentionally commented out in the migration file.
 Fresh installations using the current schema need neither migration.
+QR IDENTITY MIGRATIONS FOR 0.4.0
+
+After the loan and invoice ID checks above, have a MySQL administrator
+inspect SHOW CREATE TABLE items, SHOW TRIGGERS and SHOW TABLES. Apply only
+missing migrations in order: 005_equipment_qr_tokens.sql,
+006_immutable_qr_tokens.sql, 007_qr_identity_registry.sql. These scripts
+are not idempotent. Stop if a migration is partially applied or definitions
+differ. Never regenerate existing tokens. Verify all items have unique
+non-null QR tokens and every token exists in equipment_qr_registry. Check
+that both QR triggers exist. Keep registry entries even after item deletion.
+The ordinary application account needs SELECT on the registry, not write
+permissions; have the administrator review trigger definer privileges.
+Do not proceed after any SQL error until the administrator resolves it.

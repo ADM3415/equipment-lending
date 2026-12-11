@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — Release candidate
+
+- Permanent QR identities, registry and migrations 005–007.
+- Android scanner v0.2.1 with custom launcher icon, USB and Bluetooth scanning, APK deployment and recovery.
+- Context-aware scanning across staff workflows; explicit transaction confirmation.
+- Individual and batch QR label printing.
+- Final installer validation pending. 
+
 ## 0.3.4 - 2026-12-06
 
 ### Added

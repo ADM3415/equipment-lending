@@ -1,7 +1,7 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [ValidateSet('AppImage','Installer')][string]$Stage = 'AppImage',
-    [string]$Version = '0.3.0',
+    [string]$Version = '0.4.0',
     [string]$IconPath = ''
 )
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
@@ -52,7 +52,11 @@ if ($Stage -eq 'AppImage') {
     $jarTool = Join-Path $env:JAVA_HOME 'bin\jar.exe'
     $entries = & $jarTool tf $jars[0].FullName
     if ($LASTEXITCODE -ne 0 -or $entries -notcontains 'org/example/equipmentlending/ui/StaffDashboard.class') { throw 'The application JAR does not contain StaffDashboard.' }
-    $jpArgs = @('--type','app-image','--name',$name,'--app-version',$Version,'--input',$inputDir,'--dest',$imageDir,'--main-jar',$jars[0].Name,'--main-class',$mainClass,'--java-options','-Dcom.mysql.cj.disableAbandonedConnectionCleanup=true','--add-modules','java.desktop,java.sql,java.naming,java.management,java.logging,java.security.jgss,java.security.sasl,java.xml,java.net.http,java.prefs,jdk.crypto.ec,jdk.unsupported,jdk.charsets,jdk.localedata')
+    foreach ($entry in @('scanner/scanner-companion.apk','scanner/version.properties','setup/schema.sql')) {
+        if ($entries -notcontains $entry) { throw "Missing bundled resource: $entry" }
+    }
+    if (!(Test-Path -LiteralPath (Join-Path $inputDir 'jSerialComm-2.11.4.jar'))) { throw 'Bluetooth dependency missing.' }
+    $jpArgs = @('--type','app-image','--name',$name,'--app-version',$Version,'--input',$inputDir,'--dest',$imageDir,'--main-jar',$jars[0].Name,'--main-class',$mainClass,'--java-options','-Dcom.mysql.cj.disableAbandonedConnectionCleanup=true','--java-options','--enable-native-access=ALL-UNNAMED','--add-modules','java.desktop,java.sql,java.naming,java.management,java.logging,java.security.jgss,java.security.sasl,java.xml,java.net.http,java.prefs,jdk.crypto.ec,jdk.unsupported,jdk.charsets,jdk.localedata')
     if ($IconPath) { $jpArgs += @('--icon',(Resolve-Path -LiteralPath $IconPath).Path) }
     Invoke-Checked $jpackage $jpArgs
     Set-Content -LiteralPath (Join-Path $root 'version.txt') -Value $Version -Encoding ASCII

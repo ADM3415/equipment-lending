@@ -1,35 +1,19 @@
-EQUIPMENT LENDING 0.3.4 | 6 December 2026
+EQUIPMENT LENDING 0.4.0 | Release candidate
 
 NEW FEATURES
-- Professional HTML invoice emails.
-- Automatic live search across record selectors and browsers.
-- Automatic clearing when beginning a new record selection.
-- Integrated email settings.
-- Gmail authentication testing before saving credentials.
-- Email authentication validation during initial setup.
-- Direct access to settings following email authentication errors.
+- Permanent equipment QR identities and registry.
+- Individual and batch A4 QR label printing and preview.
+- Android scanner v0.2.1 with custom launcher icon, USB and Bluetooth RFCOMM.
+- Automatic USB APK installation and context-aware staff workflow scans.
+- Configurable Bluetooth COM port and receiver recovery.
 
-IMPROVEMENTS
-- Centered table headers and record values.
-- Responsive searches with stale-result prevention.
-- Improved email configuration recovery.
-- Legacy invoice ID migration instructions.
+VALIDATION
+Developer reports successful feature and regression tests before packaging.
+Final packaged-app validation and older APK upgrade verification are pending.
 
-SECURITY
-- Passwords protected using Windows DPAPI.
-- Invalid email credentials cannot replace working credentials
-  through the validated email settings workflow.
-- No billing credentials are included in the release.
-
-KNOWN LIMITATIONS
-- Independent clean-machine installation remains unverified.
-- Existing databases may require administrator-led migrations.
-- MySQL is a separate dependency.
-- No staff authentication or role management.
-- Illustrated PDF manual predates the latest interface changes.
-
-PLANNED FOR FUTURE RELEASES
-- Database settings management.
-- Professional formatted record references.
-- Equipment QR codes and printable labels.
-- Secure mobile scan-to-return workflow.
+LIMITATIONS
+Unsigned Windows installer and debug-signed Android APK. MySQL and USB
+Platform-Tools are separate dependencies. Existing databases require manual
+migration. No staff login or role management; use trusted paired devices.
+Bluetooth relies on Windows pairing, not application-level authentication.
+The illustrated manual predates scanner features; follow START-HERE.txt.

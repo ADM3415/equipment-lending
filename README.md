@@ -1,12 +1,12 @@
 # Equipment Lending
 
-**Version 0.3.3 · Windows desktop application · 5 December 2026**
+**Version 0.4.0 · Windows desktop application · 10 December 2026**
 
 An academic software engineering project for managing student equipment lending, from registration and inventory tracking to returns, late fees, payments and invoices. The application uses Java Swing, FlatLaf, JDBC and MySQL.
 
 ## Installation and quick start
 
-1. Obtain `EquipmentLending-0.3.3.exe` or the complete release ZIP from the [GitHub Releases page](https://github.com/ADM3415/equipment-lending/releases).
+1. Obtain `EquipmentLending-0.4.0.exe` or the complete release ZIP from the [GitHub Releases page](https://github.com/ADM3415/equipment-lending/releases).
 2. Run the installer and launch Equipment Lending from the Start menu or desktop shortcut if created. Java is bundled; separate Java or Maven installation is not necessary for ordinary users.
 3. Complete the first-launch wizard. MySQL is a separate dependency; installation may require internet access, administrator approval and server configuration. Use a dedicated database account rather than root for routine application use.
 4. Choose an empty database, CSV import/manual entry, or fictional demo records. Manage Records lets you add and edit students, staff, teachers and equipment. Use the supplied [CSV templates](docs/csv-templates/) or the demo archive in the complete release.
@@ -18,6 +18,24 @@ The unsigned installer may trigger Windows security warnings; verify its origin 
 ### Upgrading from an older installation
 
 Back up the database before upgrading. Existing databases need the administrator-led [automatic loan ID migration](database/migrations/003_auto_loan_ids.sql); it is not applied automatically by the installer. Follow the [upgrade instructions](packaging/release/release-assets/UPGRADE-DATABASE.txt) and verify the target schema before executing SQL. **Never run the full schema recreation script against a populated database.** Fresh installations use the updated schema.
+
+## Scanner companion
+
+SCANNER COMPANION
+Android 8 or newer. For USB, install official Android SDK Platform-Tools
+(https://developer.android.com/tools/releases/platform-tools), make adb
+available on PATH or set SCANNER_ADB to its full executable path before
+launching the desktop, and enable/authorize USB debugging on the phone.
+The desktop installs the bundled debug-signed scanner APK via USB.
+Bluetooth: pair the phone with Windows, configure an incoming Bluetooth
+serial COM port, select that port in Scanner Companion and start Bluetooth.
+On the phone select Bluetooth and the paired computer, then press NEXT SCAN.
+USB debugging is not needed for normal Bluetooth scans after installation.
+Only pair trusted devices. Acknowledgement means receipt, not a completed
+loan or payment. Review and confirm any transaction in the desktop.
+Manage Records > Equipment supports individual QR labels and batch printing.
+
+Existing databases also require the QR migrations 005–007 where missing. See the upgrade guide.
 
 ## Features
 
@@ -103,16 +121,16 @@ The application can use its saved setup configuration. Environment variables can
 Use a compatible JDK with jpackage, Maven and the configured WiX tooling. The local release was built using JDK 25 and WiX 5.0.2. Close running application instances first.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\Build-WindowsInstaller.ps1 -Stage AppImage -Version 0.3.3
-powershell -ExecutionPolicy Bypass -File .\scripts\Build-WindowsInstaller.ps1 -Stage Installer -Version 0.3.3
+powershell -ExecutionPolicy Bypass -File .\scripts\Build-WindowsInstaller.ps1 -Stage AppImage -Version 0.4.0
+powershell -ExecutionPolicy Bypass -File .\scripts\Build-WindowsInstaller.ps1 -Stage Installer -Version 0.4.0
 powershell -ExecutionPolicy Bypass -File .\packaging\release\Package-Release.ps1
 ```
 
-The package script refuses to overwrite an existing release; archive previous output first. Outputs: `dist/windows-package/installer/EquipmentLending-0.3.3.exe` and `dist/release/EquipmentLending-0.3.3.zip`. The complete ZIP includes installation/upgrade guidance, a demo dataset, the illustrated manual and SHA-256 checksums.
+The package script refuses to overwrite an existing release; archive previous output first. Outputs: `dist/windows-package/installer/EquipmentLending-0.4.0.exe` and `dist/release/EquipmentLending-0.4.0.zip`. The complete ZIP includes installation/upgrade guidance, a demo dataset, the illustrated manual and SHA-256 checksums.
 
 ## Release verification and limitations
 
-The developer verified all 15 regression test classes and the additional generated loan ID test, database migration on test and main databases, final UI workflows and local Windows installer operation. The test migration preserved four loans with no orphan charges. Independent clean-machine installation is not yet verified. Repository relocation requires final build/test verification before publication.
+The developer reports passing the existing regression suite and scanner and batch-printing functional tests. Final v0.4.0 packaged-app validation and older scanner APK upgrade verification are pending. The test migration preserved four loans with no orphan charges. Independent clean-machine installation is not yet verified. Repository relocation requires final build/test verification before publication.
 
 This academic application has no authentication or role management; staff IDs are selected, not authenticated. Restrict access to the workstation and database. Repair audit events, damage/replacement pricing, external payment processing and advanced administration/reporting are outside the release scope. SMTP acceptance does not guarantee inbox delivery.
 

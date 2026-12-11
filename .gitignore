@@ -1,4 +1,3 @@
-@'
 # Java and Maven
 /target/
 *.class
@@ -36,7 +35,8 @@ backup*.sql
 # Downloaded patches and release kits
 equipment-lending-*.zip
 EquipmentLending-*.zip
-'@ | Set-Content .gitignore -Encoding UTF8
 # Temporary development patches
 /settings-patch/
 /integrated-settings-patch/
+
+/*-patch.zip

@@ -1,8 +1,8 @@
-EQUIPMENT LENDING | Version 0.3.4 | 6 December 2026
+EQUIPMENT LENDING | Version 0.4.0 | 10 December 2026
 Windows release
 
 NEW INSTALLATION
-1. Run EquipmentLending-0.3.4.exe. Complete the Windows installer.
+1. Run EquipmentLending-0.4.0.exe. Complete the Windows installer.
 2. Launch Equipment Lending from Start or the desktop shortcut.
 3. Complete the first-launch database wizard. A local MySQL server may need
    installation and administrator approval. Internet access may be needed.
@@ -49,3 +49,16 @@ Reopening a record selector starts a fresh search.
 INVOICES
 Invoices are delivered as formatted HTML emails with plain-text alternatives.
 If Gmail rejects your credentials, open Settings to correct them.
+SCANNER COMPANION
+Android 8 or newer. For USB, install official Android SDK Platform-Tools
+(https://developer.android.com/tools/releases/platform-tools), make adb
+available on PATH or set SCANNER_ADB to its full executable path before
+launching the desktop, and enable/authorize USB debugging on the phone.
+The desktop installs the bundled debug-signed scanner APK via USB.
+Bluetooth: pair the phone with Windows, configure an incoming Bluetooth
+serial COM port, select that port in Scanner Companion and start Bluetooth.
+On the phone select Bluetooth and the paired computer, then press NEXT SCAN.
+USB debugging is not needed for normal Bluetooth scans after installation.
+Only pair trusted devices. Acknowledgement means receipt, not a completed
+loan or payment. Review and confirm any transaction in the desktop.
+Manage Records > Equipment supports individual QR labels and batch printing.

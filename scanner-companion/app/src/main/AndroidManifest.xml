@@ -17,7 +17,7 @@
 
     <uses-feature android:name="android.hardware.camera" android:required="true" />
 
-    <application
+    <application android:icon="@mipmap/ic_launcher"
         android:label="Equipment Lending Scanner"
         android:allowBackup="false"
         android:theme="@android:style/Theme.Material.NoActionBar">
